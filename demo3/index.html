@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>云海疾走 · 蛋仔的浮岛花园</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage"><canvas id="scene"></canvas></div>
+
+<div id="loading" class="overlay visible">
+  <div class="load-inner"><div class="load-orb"></div><div class="load-title">云海疾走</div><div class="load-sub" id="load-text">正在铺开云道…</div></div>
+</div>
+
+<div id="title" class="overlay">
+  <div class="title-card">
+    <div class="eyebrow">EGGY · CLOUD DASH</div>
+    <h1>云海疾走</h1>
+    <p class="tagline">沿着云上石道一直向前，<br>变道躲开障碍，跳跃跨过拦路石，收集星露。</p>
+    <div class="skin-row" id="title-skins"></div>
+    <button class="btn primary big" id="btn-start">开始奔跑</button>
+    <div class="controls-hint">
+      <span><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> 变道 · <kbd>空格</kbd> 跳跃</span>
+      <span>手机：<b>左右键</b>变道 · <b>跳跃键</b>起跳（也可直接滑动），跳跃时会腾空转一圈朝你眨眼</span>
+    </div>
+    <a class="back-link" href="../index.html">← 返回游戏盒子</a>
+  </div>
+  <button class="icon-btn corner" id="btn-mute-title" title="音效开关">🔊</button>
+</div>
+
+<div id="hud">
+  <div class="hud-left">
+    <div class="zone-line"><span class="zone-dot"></span><span>云海疾走 · 无尽</span></div>
+    <div class="stats-row">
+      <div class="stat"><span class="stat-ico dew">✦</span><span id="stat-score">0</span><small>分</small></div>
+      <div class="stat"><span class="stat-ico far">»</span><span id="stat-dist">0</span><small>m</small></div>
+    </div>
+    <div class="speed-line">速度 <span id="stat-speed">1.0</span>×</div>
+  </div>
+  <div class="hud-right">
+    <div class="timer" id="timer">0</div>
+    <div class="hud-btns">
+      <button class="icon-btn" id="btn-mute" title="音效开关">🔊</button>
+      <button class="icon-btn" id="btn-pause" title="暂停">⏸</button>
+    </div>
+  </div>
+  <div class="combo" id="combo"></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<div id="touch">
+  <button class="lane-btn left" id="touch-left" type="button" aria-label="向左变道"><span class="lane-glyph">◀</span></button>
+  <button class="lane-btn right" id="touch-right" type="button" aria-label="向右变道"><span class="lane-glyph">▶</span></button>
+  <button class="jump-btn" id="touch-jump" type="button" aria-label="跳跃"><img class="jump-glyph" src="../assets/ui-jump.webp" alt="" draggable="false"></button>
+</div>
+<div class="swipe-tip" id="swipe-tip"><span class="arrow">◀</span> 左右滑动变道 · 上滑跳跃 <span class="arrow r">▶</span></div>
+<div class="bgm-tip" id="bgm-tip"><span class="bgm-note">♪</span><span id="bgm-tip-text">背景音乐加载中…</span></div>
+
+<div id="pause" class="overlay">
+  <div class="panel">
+    <h2>小憩一下</h2>
+    <p class="panel-sub">云道会等你回来</p>
+    <div class="skin-row" id="pause-skins"></div>
+    <div class="panel-actions">
+      <button class="btn primary" id="btn-resume">继续奔跑</button>
+      <button class="btn" id="btn-restart-pause">重新开始</button>
+      <button class="btn ghost" id="btn-home">返回游戏盒子</button>
+    </div>
+  </div>
+</div>
+
+<div id="result" class="overlay">
+  <div class="panel result-panel">
+    <div class="result-kicker" id="res-kicker">云道到此为止</div>
+    <h2 id="res-title">本轮结算</h2>
+    <div class="grade" id="grade">S</div>
+    <div class="result-stats">
+      <div><span>得分</span><strong id="res-score">0</strong></div>
+      <div><span>距离</span><strong id="res-dist">0 m</strong></div>
+      <div><span>星露</span><strong id="res-dew">0</strong></div>
+      <div><span>历史最高</span><strong id="res-best">0</strong></div>
+    </div>
+    <div class="panel-actions">
+      <button class="btn primary" id="btn-again">再跑一次</button>
+      <button class="btn ghost" id="btn-home-result">返回游戏盒子</button>
+    </div>
+  </div>
+</div>
+
+<div id="flash"></div>
+
+<script src="js/three.min.js"></script>
+<script src="js/eggy-data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/eggy.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

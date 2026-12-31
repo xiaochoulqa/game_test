@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小丑的游戏盒子 · Eggy Games</title>
+<style>
+  :root{--ink:#4a3a47;--soft:#7d6875;--coral:#f08576;--gold:#f0b54a}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink)}
+  html{overflow-x:hidden}
+  body{background:linear-gradient(160deg,#fbe0c4 0%,#f4b9a6 45%,#b6a3d2 100%);
+    min-height:100vh;display:flex;padding:32px 20px;position:relative;overflow-x:hidden;
+    -webkit-overflow-scrolling:touch;touch-action:pan-y}
+  body::before,body::after{content:"";position:fixed;border-radius:50%;background:rgba(255,250,242,.35);filter:blur(2px);pointer-events:none}
+  body::before{width:340px;height:340px;left:-90px;top:-80px}
+  body::after{width:260px;height:260px;right:-60px;bottom:-70px}
+  .wrap{width:min(94vw,1040px);margin:auto;position:relative;z-index:1}
+  .head{text-align:center;margin-bottom:30px}
+  .kicker{font-size:12px;letter-spacing:.3em;color:#fff;font-weight:700;text-transform:uppercase;opacity:.95}
+  .head h1{margin:10px 0 8px;font-size:clamp(30px,6vw,46px);letter-spacing:.1em;color:#fff;
+    text-shadow:0 4px 22px rgba(140,80,90,.28)}
+  .head p{margin:0;color:rgba(255,255,255,.92);font-size:14px;letter-spacing:.06em}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+  .card{display:block;text-decoration:none;color:inherit;border-radius:26px;overflow:hidden;
+    background:rgba(255,250,243,.92);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);
+    box-shadow:0 16px 44px rgba(96,62,76,.18);transition:transform .22s,box-shadow .22s}
+  .card:hover{transform:translateY(-6px);box-shadow:0 24px 56px rgba(96,62,76,.24)}
+  .cover{height:210px;position:relative;overflow:hidden;background:#f4e6dc}
+  .cover-shot{width:100%;height:100%;object-fit:cover;object-position:center;display:block;
+    transition:transform .35s ease}
+  .card:hover .cover-shot{transform:scale(1.05)}
+  .tag{position:absolute;left:16px;top:16px;z-index:2;padding:5px 12px;border-radius:999px;
+    background:rgba(255,255,255,.88);font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--coral);
+    box-shadow:0 3px 12px rgba(96,62,76,.12)}
+  .body{padding:20px 22px 22px}
+  .body h2{margin:0 0 6px;font-size:22px;letter-spacing:.08em}
+  .body p{margin:0 0 16px;font-size:13px;line-height:1.75;color:var(--soft)}
+  .cta{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:12px;
+    background:linear-gradient(135deg,#ffca6b,#f39a66);color:#fff;font-weight:700;font-size:14px;
+    box-shadow:0 6px 16px rgba(238,145,92,.35)}
+  .foot{text-align:center;margin-top:26px;font-size:12px;color:rgba(255,255,255,.85);letter-spacing:.08em}
+  @media (max-width:600px){.cover{height:170px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="kicker">EGGY · MINI GAMES</div>
+    <h1>小丑的游戏盒子</h1>
+    <p>选一个世界，跟着蛋仔出发吧 · 三种玩法，同一只蛋仔</p>
+  </div>
+  <div class="grid">
+    <a class="card" href="demo1/index.html">
+      <div class="cover c1">
+        <span class="tag">DEMO 1 · 3D 跳跃闯关</span>
+        <img class="cover-shot" src="assets/cover-demo1.png" alt="云上星芽游戏画面">
+      </div>
+      <div class="body">
+        <h2>云上星芽</h2>
+        <p>20 关由易到难、每关独立风格的浮岛花园。踩醒花苞、收集星露、点亮星芽之树，含弹簧蘑菇、移动平台与四种装扮。</p>
+        <span class="cta">进入游戏 →</span>
+      </div>
+    </a>
+    <a class="card" href="demo2/index.html">
+      <div class="cover c2">
+        <span class="tag">DEMO 2 · 无限接物</span>
+        <img class="cover-shot" src="assets/cover-demo2.png" alt="星露雨游戏画面">
+      </div>
+      <div class="body">
+        <h2>星露雨</h2>
+        <p>无限模式：接住从黄昏云海落下的星露、躲开淘气的乌云弹，难度逐渐升高，每存活 60 秒 +1 条命，挑战你的最高分。</p>
+        <span class="cta">进入游戏 →</span>
+      </div>
+    </a>
+    <a class="card" href="demo3/index.html">
+      <div class="cover c3">
+        <span class="tag">DEMO 3 · 无尽跑酷</span>
+        <img class="cover-shot" src="assets/cover-demo3.png" alt="云海疾走游戏画面">
+      </div>
+      <div class="body">
+        <h2>云海疾走</h2>
+        <p>沿云上三道石路一路向前，左右变道、跳跃跨过拦路石，边跑边收星露，速度越来越快，看能跑多远。</p>
+        <span class="cta">进入游戏 →</span>
+      </div>
+    </a>
+  </div>
+  <div class="foot">xiaochoulqa.github.io/game · 更多玩法敬请期待</div>
+</div>
+</body>
+</html>
