@@ -18,9 +18,9 @@
     { id: 'flame-armor', name: '烈焰披风', icon: 'flame-armor', max: 4, desc: (l) => '灼烧身边敌人，伤害与范围随等级提升。' },
     { id: 'thunder', name: '雷霆链', icon: 'thunder', max: 4, desc: (l) => '星弹命中时概率触发连锁闪电，弹射附近敌人。' },
     { id: 'star-field', name: '星辉领域', icon: 'star-field', max: 4, desc: (l) => '拾取范围、射程与星弹飞行速度提升。' },
-    { id: 'study', name: '勤学星卷', icon: 'study', max: 4, desc: (l) => '星能经验获取 +25%，升级更快。' },
-    { id: 'swift', name: '唯快不破', icon: 'swift', max: 4, desc: (l) => '移动速度 +10%，射击速度 +8%。' },
-    { id: 'crit', name: '暴击星芒', icon: 'crit', max: 4, desc: (l) => '暴击率 +10%，暴击伤害 +30%。' },
+    { id: 'study', name: '勤学星卷', icon: 'study', max: 4, desc: (l) => '星能经验获取 +30%，升级更快。' },
+    { id: 'swift', name: '唯快不破', icon: 'swift', max: 4, desc: (l) => '移动速度 +10%，射击速度 +10%。' },
+    { id: 'crit', name: '暴击星芒', icon: 'crit', max: 4, desc: (l) => '暴击率 +12%，暴击伤害 +35%。' },
     { id: 'missile', name: '追踪飞弹', icon: 'missile', max: 4, desc: (l) => '定期发射追踪飞弹，命中后小范围爆炸。' },
     { id: 'meteor', name: '天降陨石', icon: 'meteor', max: 4, desc: (l) => '定期召唤陨石轰击敌群，造成范围伤害。' },
     { id: 'blast-matrix', name: '爆裂星阵', icon: 'blast-matrix', max: 4, desc: (l) => '击败敌人时引发星爆，波及周围敌人。' },
@@ -28,8 +28,8 @@
     { id: 'blood', name: '嗜血星刃', icon: 'blood', max: 4, desc: (l) => '击败敌人有概率回复生命。' },
     { id: 'lucky-bag', name: '百宝福袋', icon: 'lucky-bag', max: 4, desc: (l) => '拾取范围 +35%，掉落率 +12%。' },
     { id: 'turret', name: '极光炮塔', icon: 'turret', max: 3, desc: (l) => '召唤环绕的极光炮塔，自动射击最近的敌人。' },
-    { id: 'sword-shield', name: '守护剑阵', icon: 'sword-shield', max: 3, desc: (l) => '生命上限 +1，受到的伤害降低 8%。' },
-    { id: 'clover', name: '四叶幸运', icon: 'clover', max: 3, desc: (l) => '暴击率 +6%，经验获取 +10%。' },
+    { id: 'sword-shield', name: '守护剑阵', icon: 'sword-shield', max: 3, desc: (l) => '生命上限 +1，受到的伤害降低 10%。' },
+    { id: 'clover', name: '四叶幸运', icon: 'clover', max: 3, desc: (l) => '暴击率 +8%，经验获取 +12%。' },
     { id: 'heal', name: '妙手回春', icon: 'heal', max: 3, desc: (l) => '生命上限 +1，并持续缓慢回复生命。' },
     { id: 'blast', name: '爆裂试炼', icon: 'blast', max: 4, desc: (l) => '星弹命中时爆炸，范围与伤害提升。' },
     { id: 'dash', name: '急速突击', icon: 'dash', max: 3, desc: (l) => '冲刺冷却 -20%，冲刺路径造成伤害。' },
@@ -47,7 +47,7 @@
     tank:   { name: '铁甲龟', hp: 50, speed: 1.8,  r: 0.86, dmg: 2, xp: 3, score: 28, color: 0x6f8fc9, emissive: 0x2a4a8a, geo: 'dodeca' },
     caster: { name: '幽灵灯', hp: 22, speed: 2.25, r: 0.6,  dmg: 1, xp: 2, score: 22, color: 0x4fe0d0, emissive: 0x1a8a88, geo: 'octa' },
     elite:  { name: '星兽',   hp: 140, speed: 3.0, r: 1.05, dmg: 2, xp: 8, score: 80, color: 0xffc24d, emissive: 0xb06a10, geo: 'ico' },
-    boss:   { name: '暗星领主', hp: 1300, speed: 2.1, r: 2.1, dmg: 2, xp: 60, score: 500, color: 0x6a3bd6, emissive: 0x3a1a9a, geo: 'dodeca' },
+    boss:   { name: '暗星领主', hp: 900, speed: 2.1, r: 2.1, dmg: 2, xp: 60, score: 500, color: 0x6a3bd6, emissive: 0x3a1a9a, geo: 'dodeca' },
   };
   const WAVE_LEN = 20;
 
@@ -70,15 +70,15 @@
   // 玩家
   const p = {
     x: 0, z: 0, vx: 0, vz: 0, kx: 0, kz: 0, yaw: Math.PI,
-    hp: 5, maxHp: 5, level: 1, xp: 0, xpNeed: 16,
+    hp: 6, maxHp: 6, level: 1, xp: 0, xpNeed: 12,
     invuln: 0, dashT: 0, dashCd: 0, dashCdMax: 2.8, dashX: 0, dashZ: 1, dashDmg: 0, dashHit: null,
     // 由 recalc 计算
-    moveSpeed: 7, fireInterval: 0.42, shots: 1, dmg: 10, crit: 0.05, critMul: 2, pickupR: 2.6, xpMul: 1, dropMul: 1,
-    range: 11, boltSpeed: 18, dr: 0, regen: 0, orbCount: 0, auraLv: 0, thunderLv: 0, missileLv: 0, meteorLv: 0,
+    moveSpeed: 7.6, fireInterval: 0.3, shots: 1, dmg: 12, crit: 0.08, critMul: 2.2, pickupR: 3.0, xpMul: 1, dropMul: 1,
+    range: 12, boltSpeed: 20, dr: 0, regen: 0, orbCount: 0, auraLv: 0, thunderLv: 0, missileLv: 0, meteorLv: 0,
     killBlastLv: 0, frostLv: 0, bloodLv: 0, turretLv: 0, boltBlastR: 0, fireLv: 0, healDroneLv: 0, bombTimeLv: 0,
   };
 
-  function xpNeed(lv) { return Math.floor(10 + lv * 6 + lv * lv * 0.8); }
+  function xpNeed(lv) { return Math.floor(8 + lv * 4 + lv * lv * 0.55); }
   function isBossWave() { return wave % 5 === 0; }
   function formatTime(sec) {
     const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
@@ -392,7 +392,7 @@
     if (enemies.length > 90) return null;
     const def = ENEMY_DEFS[type];
     const isBoss = type === 'boss';
-    const hpMul = isBoss ? 1 : 1 + (w - 1) * 0.17;
+    const hpMul = isBoss ? 1 + (Math.floor(w / 5) - 1) * 0.55 : 1 + (w - 1) * 0.115;
     const a = Math.random() * TAU;
     const rad = isBoss ? ARENA_R - 2.6 : ARENA_R - 0.7 - Math.random() * 1.2;
     let x = Math.cos(a) * rad, z = Math.sin(a) * rad;
@@ -472,7 +472,7 @@
     const hp = def.hp * hpMul;
     const e = {
       type, def, group, body, mesh, mat, r, x, z, hp, maxHp: hp, dead: false, flash: 0,
-      speed: def.speed + (isBoss ? 0 : Math.min(0.9, (w - 1) * 0.035)),
+      speed: def.speed + (isBoss ? 0 : Math.min(0.7, (w - 1) * 0.028)),
       dmg: def.dmg, xpVal: def.xp, scoreVal: def.score,
       slowT: 0, burnT: 0, burnDps: 0, burnAcc: 0, seed: Math.random() * TAU, faceYaw: 0,
       isBoss, shootCd: 1.2 + Math.random() * 1.6,
@@ -504,9 +504,9 @@
     if (spawnTimer > 0) return;
     const w = wave;
     const bossAlive = !!(bossRef && !bossRef.dead);
-    const baseInterval = Math.max(0.44, 1.15 - w * 0.045);
+    const baseInterval = Math.max(0.55, 1.28 - w * 0.04);
     spawnTimer = baseInterval * (bossAlive ? 1.9 : 1);
-    const count = 1 + Math.floor(w / 3) + (Math.random() < 0.3 ? 1 : 0);
+    const count = 1 + Math.floor(w / 4) + (Math.random() < 0.28 ? 1 : 0);
     for (let k = 0; k < count; k++) spawnEnemy(pickEnemyType(w), w);
     if (w >= 4 && !eliteSpawned && waveTimer < (isBossWave() ? 999 : WAVE_LEN * 0.55)) {
       eliteSpawned = true;
@@ -550,14 +550,14 @@
     dropLoot(e);
     // 爆裂星阵：击杀爆炸
     if (p.killBlastLv > 0 && !e.isBoss) {
-      const rad = 1.4 + 0.35 * p.killBlastLv, dmg = 10 + 5 * p.killBlastLv;
+      const rad = 1.4 + 0.35 * p.killBlastLv, dmg = 14 + 8 * p.killBlastLv;
       spawnRing(e.x, e.z, 0xffb86b, 0.3, rad, 0.28, 0.75);
       splashDamage(e.x, e.z, rad, dmg, e);
     }
     // 嗜血星刃：击杀回血
-    if (p.bloodLv > 0 && p.hp < p.maxHp && Math.random() < 0.10 + 0.05 * p.bloodLv) {
-      p.hp = Math.min(p.maxHp, p.hp + 0.6);
-      spawnDmg({ x: p.x, y: 1.8, z: p.z }, '+0.6', 'heal');
+    if (p.bloodLv > 0 && p.hp < p.maxHp && Math.random() < 0.14 + 0.06 * p.bloodLv) {
+      p.hp = Math.min(p.maxHp, p.hp + 0.7);
+      spawnDmg({ x: p.x, y: 1.8, z: p.z }, '+0.7', 'heal');
     }
   }
 
@@ -683,15 +683,15 @@
           const dx = e.x - b.x, dz = e.z - b.z, rr = e.r + 0.38;
           if (dx * dx + dz * dz < rr * rr) {
             let dmg = b.dmg;
-            if (e.slowT > 0 && p.frostLv > 0) dmg *= 1 + 0.15 * p.frostLv;
+            if (e.slowT > 0 && p.frostLv > 0) dmg *= 1 + 0.20 * p.frostLv;
             if (b.crit) dmg *= p.critMul;
             damageEnemy(e, dmg, b.crit);
-            if (p.fireLv > 0) { e.burnT = 2.5; e.burnDps = Math.max(e.burnDps, 4 * p.fireLv); }
-            if (p.frostLv > 0) { e.slowT = 1.3; if (Math.random() < 0.3) S.frost(); }
-            if (p.thunderLv > 0 && Math.random() < 0.18 + 0.07 * p.thunderLv) chainLightning(e, dmg * 0.6);
+            if (p.fireLv > 0) { e.burnT = 2.5; e.burnDps = Math.max(e.burnDps, 6 * p.fireLv); }
+            if (p.frostLv > 0) { e.slowT = 1.5; if (Math.random() < 0.3) S.frost(); }
+            if (p.thunderLv > 0 && Math.random() < 0.22 + 0.08 * p.thunderLv) chainLightning(e, dmg * 0.75);
             if (p.boltBlastR > 0) {
               spawnRing(b.x, b.z, 0x9fe8ff, 0.2, p.boltBlastR, 0.22, 0.7);
-              splashDamage(b.x, b.z, p.boltBlastR, dmg * 0.5, e, true);
+              splashDamage(b.x, b.z, p.boltBlastR, dmg * 0.6, e, true);
             }
             remove = true;
             break;
@@ -713,7 +713,7 @@
       halo.scale.setScalar(1.6); mesh.add(halo);
       mesh.position.set(p.x, 1.0, p.z);
       scene.add(mesh);
-      missiles.push({ mesh, x: p.x, z: p.z, target, speed: 13, life: 3.2, dmg: 16 + 6 * p.missileLv, wob: Math.random() * TAU });
+      missiles.push({ mesh, x: p.x, z: p.z, target, speed: 14, life: 3.2, dmg: 20 + 8 * p.missileLv, wob: Math.random() * TAU });
     }
     S.shoot();
   }
@@ -758,7 +758,7 @@
     const m = new THREE.Mesh(new THREE.SphereGeometry(0.7, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffb05c }));
     m.position.set(tx + 2, 14, tz + 1);
     scene.add(m);
-    meteors.push({ mesh: m, x: tx, z: tz, t: 0, delay, rad, dmg: 28 + 10 * p.meteorLv });
+    meteors.push({ mesh: m, x: tx, z: tz, t: 0, delay, rad, dmg: 36 + 14 * p.meteorLv });
     S.meteor();
   }
 
@@ -793,7 +793,7 @@
     const m = new THREE.Mesh(GEO.dodeca, new THREE.MeshBasicMaterial({ color: 0xff5c8a }));
     m.scale.setScalar(0.7); m.position.set(best.x, 9, best.z);
     scene.add(m);
-    meteors.push({ mesh: m, x: best.x, z: best.z, t: 0, delay, rad, dmg: 40 + 18 * p.bombTimeLv });
+    meteors.push({ mesh: m, x: best.x, z: best.z, t: 0, delay, rad, dmg: 60 + 25 * p.bombTimeLv });
     S.pickupBomb();
   }
 
@@ -812,7 +812,7 @@
     // 烈焰披风光环
     if (auraMesh) { scene.remove(auraMesh); auraMesh.geometry.dispose(); auraMesh.material.dispose(); auraMesh = null; }
     if (p.auraLv > 0) {
-      const rad = 2.1 + 0.35 * p.auraLv;
+      const rad = 2.3 + 0.4 * p.auraLv;
       const mat = new THREE.MeshBasicMaterial({ color: 0xff8a4c, transparent: true, opacity: 0.3, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
       auraMesh = new THREE.Mesh(new THREE.RingGeometry(rad * 0.82, rad, 48), mat);
       auraMesh.rotation.x = -Math.PI / 2; auraMesh.position.y = 0.06;
@@ -840,7 +840,7 @@
   function updateOrbsAndAura(dt) {
     const t = perf;
     // 环绕星珠
-    const orbR = 2.75;
+    const orbR = 3.0;
     orbTick -= dt;
     const orbHit = orbTick <= 0;
     if (orbHit) orbTick = 0.25;
@@ -850,7 +850,7 @@
       o.mesh.position.set(ox, 1.0 + Math.sin(t * 5 + o.a) * 0.12, oz);
       o.mesh.rotation.y += dt * 4;
       if (orbHit) {
-        const dmg = 7 + 4 * p.orbCount;
+        const dmg = 9 + 5 * p.orbCount;
         for (const e of enemies) {
           if (e.dead) continue;
           const dx = e.x - ox, dz = e.z - oz, rr = e.r + 0.62;
@@ -860,13 +860,13 @@
     }
     // 烈焰披风
     if (auraMesh) {
-      const rad = 2.1 + 0.35 * p.auraLv;
+      const rad = 2.3 + 0.4 * p.auraLv;
       auraMesh.scale.setScalar(1 + Math.sin(t * 3.2) * 0.035);
       auraMesh.material.opacity = 0.24 + Math.sin(t * 6) * 0.07;
       auraTick -= dt;
       if (auraTick <= 0) {
         auraTick = 0.5;
-        const dmg = 4 + 2 * p.auraLv;
+        const dmg = 6 + 3 * p.auraLv;
         for (const e of enemies) {
           if (e.dead) continue;
           const dx = e.x - p.x, dz = e.z - p.z, rr = rad + e.r;
@@ -883,10 +883,10 @@
       if (tu.cd <= 0) {
         const target = nearestEnemy(tx, tz, 10.5);
         if (target) {
-          tu.cd = Math.max(0.35, 0.8 - 0.08 * p.turretLv);
+          tu.cd = Math.max(0.3, 0.72 - 0.08 * p.turretLv);
           const a = Math.atan2(target.x - tx, target.z - tz);
           tu.mesh.rotation.y = a;
-          const dmg = 8 + 4 * p.turretLv;
+          const dmg = 10 + 5 * p.turretLv;
           const mesh = new THREE.Mesh(GEO.bolt, MAT.bolt);
           mesh.scale.setScalar(0.8);
           mesh.position.set(tx, 0.95, tz);
@@ -948,7 +948,7 @@
       spawnPickup('xp', e.x, e.z, e.xpVal);
     }
     const r = Math.random();
-    const healC = 0.045 * p.dropMul, magC = 0.02 * p.dropMul, bombC = 0.012 * p.dropMul;
+    const healC = 0.07 * p.dropMul, magC = 0.028 * p.dropMul, bombC = 0.02 * p.dropMul;
     if (r < healC) spawnPickup('heal', e.x, e.z, 1);
     else if (r < healC + magC) spawnPickup('magnet', e.x, e.z, 1);
     else if (r < healC + magC + bombC) spawnPickup('bomb', e.x, e.z, 1);
@@ -1009,22 +1009,22 @@
   // ===================== 玩家：移动 / 冲刺 / 受伤 / 升级 =====================
   function recalc() {
     const L = (id) => upgLv[id] || 0;
-    p.maxHp = 5 + L('sword-shield') + L('heal');
-    p.moveSpeed = 7.0 * (1 + 0.10 * L('swift'));
-    p.fireInterval = 0.42 / (1 + 0.08 * L('swift'));
+    p.maxHp = 6 + L('sword-shield') + L('heal');
+    p.moveSpeed = 7.6 * (1 + 0.10 * L('swift'));
+    p.fireInterval = 0.30 / (1 + 0.10 * L('swift'));
     p.shots = 1 + L('liannu');
-    p.dmg = 10 * (1 + 0.12 * L('blast'));
-    p.crit = 0.05 + 0.10 * L('crit') + 0.06 * L('clover');
-    p.critMul = 2.0 + 0.30 * L('crit');
-    p.pickupR = 2.6 * (1 + 0.35 * L('lucky-bag') + 0.25 * L('star-field'));
-    p.xpMul = 1 + 0.25 * L('study') + 0.10 * L('clover');
-    p.dropMul = 1 + 0.12 * L('lucky-bag') + 0.10 * L('clover');
-    p.range = 11 * (1 + 0.15 * L('star-field'));
-    p.boltSpeed = 18 * (1 + 0.15 * L('star-field'));
-    p.dr = Math.min(0.5, 0.08 * L('sword-shield'));
-    p.regen = 0.25 * L('heal');
-    p.dashCdMax = 2.8 * Math.pow(0.8, L('dash'));
-    p.dashDmg = 25 * L('dash');
+    p.dmg = 12 * (1 + 0.15 * L('blast'));
+    p.crit = 0.08 + 0.12 * L('crit') + 0.08 * L('clover');
+    p.critMul = 2.2 + 0.35 * L('crit');
+    p.pickupR = 3.0 * (1 + 0.35 * L('lucky-bag') + 0.25 * L('star-field'));
+    p.xpMul = 1 + 0.30 * L('study') + 0.12 * L('clover');
+    p.dropMul = 1 + 0.12 * L('lucky-bag') + 0.12 * L('clover');
+    p.range = 12 * (1 + 0.15 * L('star-field'));
+    p.boltSpeed = 20 * (1 + 0.15 * L('star-field'));
+    p.dr = Math.min(0.55, 0.10 * L('sword-shield'));
+    p.regen = 0.35 * L('heal');
+    p.dashCdMax = 2.6 * Math.pow(0.8, L('dash'));
+    p.dashDmg = 35 * L('dash');
     p.orbCount = L('orbit');
     p.auraLv = L('flame-armor');
     p.thunderLv = L('thunder');
@@ -1034,11 +1034,10 @@
     p.frostLv = L('frost');
     p.bloodLv = L('blood');
     p.turretLv = L('turret');
-    p.boltBlastR = L('blast') > 0 ? 1.0 + 0.4 * L('blast') : 0;
+    p.boltBlastR = L('blast') > 0 ? 1.1 + 0.45 * L('blast') : 0;
     p.fireLv = L('fire');
     p.healDroneLv = L('heal-drone');
     p.bombTimeLv = L('bomb-time');
-    p.maxHp = 5 + L('sword-shield') + L('heal');
   }
 
   function getInput() {
@@ -1071,12 +1070,12 @@
   function hurtPlayer(dmg, sx, sz) {
     if (state !== 'playing' || p.invuln > 0 || p.dashT > 0) return;
     const real = Math.max(0.5, dmg * (1 - p.dr));
-    p.hp -= real; p.invuln = 0.95;
+    p.hp -= real; p.invuln = 1.15;
     S.hurt(); shake = Math.max(shake, 0.5);
     hurtFlashT = 0.35; $('hurt-vignette').classList.add('show');
     spawnDmg({ x: p.x, y: 1.8, z: p.z }, '-' + Math.round(real), 'player');
     const dx = p.x - sx, dz = p.z - sz, l = Math.hypot(dx, dz) || 1;
-    p.kx += dx / l * 7; p.kz += dz / l * 7;
+    p.kx += dx / l * 5.5; p.kz += dz / l * 5.5;
     eggy.pulseSquash(-0.3);
     if (p.hp <= 0) { p.hp = 0; endGame(); }
   }
@@ -1198,7 +1197,7 @@
     clearField();
     upgLv = {};
     p.x = 0; p.z = 0; p.vx = 0; p.vz = 0; p.kx = 0; p.kz = 0; p.yaw = Math.PI;
-    p.hp = 5; p.level = 1; p.xp = 0; p.xpNeed = xpNeed(1);
+    p.hp = 6; p.level = 1; p.xp = 0; p.xpNeed = xpNeed(1);
     p.invuln = 0; p.dashT = 0; p.dashCd = 0; p.dashHit = null;
     recalc(); p.hp = p.maxHp;
     elapsed = 0; score = 0; kills = 0; wave = 1; waveTimer = 0; spawnTimer = 1.4; eliteSpawned = false;
@@ -1348,7 +1347,7 @@
     if (p.healDroneLv > 0) {
       droneTimer -= dt;
       if (droneTimer <= 0) {
-        droneTimer = Math.max(4.5, 9.5 - 1.5 * p.healDroneLv);
+        droneTimer = Math.max(4.0, 8.5 - 1.5 * p.healDroneLv);
         if (p.hp < p.maxHp) {
           p.hp = Math.min(p.maxHp, p.hp + 1);
           spawnDmg({ x: p.x, y: 1.9, z: p.z }, '+1', 'heal');
@@ -1361,9 +1360,9 @@
     // 武器计时器
     fireTimer -= dt;
     if (fireTimer <= 0) { fireTimer = p.fireInterval; fireBolts(); }
-    if (p.missileLv > 0) { missileTimer -= dt; if (missileTimer <= 0) { missileTimer = Math.max(1.2, 2.8 - 0.35 * p.missileLv); launchMissiles(); } }
-    if (p.meteorLv > 0) { meteorTimer -= dt; if (meteorTimer <= 0) { meteorTimer = Math.max(2.0, 4.4 - 0.45 * p.meteorLv); castMeteor(); } }
-    if (p.bombTimeLv > 0) { bombTimer -= dt; if (bombTimer <= 0) { bombTimer = Math.max(6.5, 15 - 2.5 * p.bombTimeLv); castBomb(); } }
+    if (p.missileLv > 0) { missileTimer -= dt; if (missileTimer <= 0) { missileTimer = Math.max(1.1, 2.6 - 0.35 * p.missileLv); launchMissiles(); } }
+    if (p.meteorLv > 0) { meteorTimer -= dt; if (meteorTimer <= 0) { meteorTimer = Math.max(1.8, 4.0 - 0.4 * p.meteorLv); castMeteor(); } }
+    if (p.bombTimeLv > 0) { bombTimer -= dt; if (bombTimer <= 0) { bombTimer = Math.max(6.0, 14 - 2.5 * p.bombTimeLv); castBomb(); } }
 
     // 波次生成与结束
     if (enemies.length < 88) spawnTick(dt);
