@@ -258,18 +258,31 @@
       bouncer: 1 + Math.floor((num - 1) / 5), // 每关都有弹板：1 → 4 个，仅数量不同
       windring: num >= 13 ? 1 : 0,
     };
-    // 弹板：每关均有，均匀分布在主线中段，踩上把玩家弹回主线前两个平台
-    const bouncerPool = mainIds.filter((id, idx) => {
+    // 弹板：每关均有，均匀分布在主线中段；只贴在平台边缘一侧（不占平台正中央），踩中弹板才会把玩家弹回主线前两个平台
+    const bouncerBase = mainIds.filter((id, idx) => {
       const p = byId[id];
       return idx >= 3 && idx <= mainIds.length - 4 &&
         (p.kind === 'normal' || p.kind === 'checkpoint') &&
         !p.bud && !springLanding.has(id) && !p.windLiftTarget && !p.gadgetLock;
     });
+    let bouncerPool = bouncerBase.filter((id) => byId[id].r >= 1.9);
+    if (bouncerPool.length < counts.bouncer) bouncerPool = bouncerBase.slice();
     for (let k = 0; k < counts.bouncer && bouncerPool.length; k++) {
       const pick = bouncerPool.splice(Math.min(Math.floor((k + 0.5) * bouncerPool.length / counts.bouncer), bouncerPool.length - 1), 1)[0];
       const idx = mainIds.indexOf(pick);
-      byId[pick].gadgetLock = true;
-      gadgets.push({ type: 'bouncer', platformId: pick, backId: mainIds[idx - 2] });
+      const p = byId[pick];
+      const prev = byId[mainIds[idx - 1]], next = byId[mainIds[idx + 1]];
+      let tx = next.x - prev.x, tz = next.z - prev.z;
+      const tl = Math.hypot(tx, tz) || 1; tx /= tl; tz /= tl;
+      const side = seeded(seed + 97 + idx) < 0.5 ? 1 : -1;
+      const padR = +clamp((p.r - 0.5) / 2, 0.5, 0.8).toFixed(2);   // 弹板圆面半径：平台越小弹板越小
+      const off = +(p.r - 0.15 - padR).toFixed(2);                 // 贴边放置，平台中心留出 ≥0.3 的安全落脚区
+      p.gadgetLock = true;
+      gadgets.push({
+        type: 'bouncer', platformId: pick, backId: mainIds[idx - 2],
+        ox: +(-tz * side * off).toFixed(2), oz: +(tx * side * off).toFixed(2),
+        radius: padR, scale: +(padR / 0.8).toFixed(2),
+      });
     }
     const bouncerBackIds = new Set(gadgets.filter((g) => g.type === 'bouncer').map((g) => g.backId));
     // 上升气流：进入即自动托起（无需按跳），下一座主平台抬高到只能靠气流抵达

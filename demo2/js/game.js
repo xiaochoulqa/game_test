@@ -22,7 +22,7 @@
   let state = 'title', skinIndex = +(localStorage.getItem('skyEggySkin') || 0);
   let keys = {}, joy = { active: false, x: 0, y: 0 };
   let perf = 0, last = 0, elapsed = 0, spawnAcc = 0, toastTimer = 0, comboTimer = 0, nextLifeAt = LIFE_INTERVAL;
-  let invuln = 0, blastAlerted = false;
+  let invuln = 0, blastAlerted = false, shakeT = 0;
   let pos = new THREE.Vector3(0, 0, 0), yaw = 0;
   let stats = { score: 0, life: MAX_LIFE, combo: 0, maxCombo: 0, dew: 0 };
   let best = +(localStorage.getItem('skyEggyDewBest') || 0);
@@ -282,11 +282,11 @@
     $('life-tip').textContent = '距下次 +1 命 ' + Math.max(0, Math.ceil(nextLifeAt - elapsed)) + 's';
   }
   function startGame() {
-    S.unlock(); S.click();
+    S.unlock(); S.start();
     clearItems();
     stats = { score: 0, life: MAX_LIFE, combo: 0, maxCombo: 0, dew: 0 };
     elapsed = 0; spawnAcc = 0; comboTimer = 0; nextLifeAt = LIFE_INTERVAL;
-    invuln = 0; blastAlerted = false;
+    invuln = 0; blastAlerted = false; shakeT = 0;
     applySky(0);
     pos.set(0, 0, 0); yaw = Math.PI;
     eggy.setWaveLoop(false); eggy.resetPose();
@@ -307,8 +307,8 @@
     eggy.setWaveLoop(true); eggy.playWave();
   }
   function togglePause() {
-    if (state === 'playing') { state = 'paused'; show('pause', true); $('touch').classList.remove('visible'); }
-    else if (state === 'paused') { state = 'playing'; show('pause', false); if (window.matchMedia('(pointer:coarse)').matches) $('touch').classList.add('visible'); }
+    if (state === 'playing') { state = 'paused'; S.unlock(); S.pause(); show('pause', true); $('touch').classList.remove('visible'); }
+    else if (state === 'paused') { state = 'playing'; S.resume(); show('pause', false); if (window.matchMedia('(pointer:coarse)').matches) $('touch').classList.add('visible'); }
   }
   function endGame() {
     state = 'result';
@@ -326,7 +326,7 @@
     $('res-best').textContent = best;
     show('result', true);
     eggy.resetPose(); yaw = 0; eggy.root.rotation.y = 0;
-    S.win();
+    if (newBest) S.record(); else S.over();
   }
 
   function step(dt) {
@@ -375,7 +375,7 @@
         nextLifeAt += LIFE_INTERVAL;
         stats.life++;
         toast('存活 ' + survived + ' 秒，+1 条命 ♥', 2.0);
-        S.collect(6); eggy.pulseSquash(0.18);
+        S.lifeUp(); eggy.pulseSquash(0.18);
       }
       // 下落与判定
       for (let i = items.length - 1; i >= 0; i--) {
@@ -387,9 +387,10 @@
         if (it.userData.isBlast) {
           if (it.position.y <= 1.15) {
             spawnBlast(it.position.x, it.position.z);
+            S.explode(); shakeT = 0.32;
             if (d < it.userData.blastRadius && invuln <= 0) {
               stats.life--; stats.combo = 0; comboTimer = 0; invuln = 1.1;
-              eggy.pulseSquash(-0.35); flash(); S.fall();
+              eggy.pulseSquash(-0.35); flash(); S.hurt(); shakeT = 0.45;
               toast('范围炸弹！快躲开红圈', 1.3);
               if (stats.life <= 0) { scene.remove(it); items.splice(i, 1); endGame(); return; }
             }
@@ -401,7 +402,7 @@
           if (it.userData.isBomb) {
             if (invuln > 0) { scene.remove(it); items.splice(i, 1); continue; }
             stats.life--; stats.combo = 0; comboTimer = 0; invuln = 0.8;
-            eggy.pulseSquash(-0.22); flash(); S.fall();
+            eggy.pulseSquash(-0.22); flash(); S.hurt(); shakeT = 0.28;
             toast('哎呀，躲开乌云弹！', 1.2);
             if (stats.life <= 0) { endGame(); return; }
           } else {
@@ -411,7 +412,7 @@
             comboTimer = 2.4;
             eggy.triggerJump(); eggy.pulseSquash(0.16);
             S.collect(stats.combo);
-            if (stats.combo > 0 && stats.combo % 5 === 0) toast('连击 ×' + stats.combo + '！', 1.1);
+            if (stats.combo > 0 && stats.combo % 5 === 0) { toast('连击 ×' + stats.combo + '！', 1.1); S.comboUp(); }
           }
           scene.remove(it); items.splice(i, 1);
           updateHUD();
@@ -439,6 +440,12 @@
     const dt = Math.min(0.05, (now - last) / 1000); last = now; perf += dt;
     if (starU) starU.uTime.value = perf;
     if (eggy) step(dt);
+    // 受击 / 爆炸镜头震动
+    if (shakeT > 0) {
+      shakeT = Math.max(0, shakeT - dt);
+      const s = shakeT * 0.9;
+      camera.position.set((Math.random() - 0.5) * s, 9.2 + (Math.random() - 0.5) * s, 12.6 + (Math.random() - 0.5) * s);
+    } else camera.position.set(0, 9.2, 12.6);
     if (toastTimer > 0) { toastTimer -= dt; if (toastTimer <= 0) $('toast').classList.remove('show'); }
     renderer.render(scene, camera);
     requestAnimationFrame(loop);

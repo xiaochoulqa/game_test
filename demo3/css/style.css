@@ -191,3 +191,11 @@ kbd{display:inline-block;min-width:20px;padding:1px 5px;margin:0 2px;border-radi
 .bgm-tip.ready .bgm-note,.bgm-tip.error .bgm-note{animation:none}
 .bgm-tip.error .bgm-note{color:#d9534f}
 @keyframes notePulse{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.15)}}
+
+/* 高速时的屏幕边缘速度感（由 JS 按当前倍速控制透明度） */
+#speed-fx{position:fixed;inset:0;pointer-events:none;z-index:15;opacity:0;transition:opacity .5s ease;
+  background:
+    radial-gradient(ellipse at center, rgba(255,255,255,0) 42%, rgba(160,235,255,.20) 78%, rgba(120,200,255,.42) 100%),
+    repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,.10) 0deg 1.2deg, transparent 1.2deg 9deg);
+  -webkit-mask-image:radial-gradient(ellipse at center, transparent 38%, #000 82%);
+  mask-image:radial-gradient(ellipse at center, transparent 38%, #000 82%)}

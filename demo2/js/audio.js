@@ -109,6 +109,42 @@
         this.tone(f, 1.8, { type: 'sine', vol: 0.13, delay: i * 0.11, attack: 0.04 }));
     }
     click() { this.tone(660, 0.09, { type: 'sine', to: 880, vol: 0.1 }); }
+    // ===== 接物玩法专属音效 =====
+    start() {
+      [440.0, 554.37, 659.25, 880.0].forEach((f, i) =>
+        this.tone(f, 0.28, { type: 'triangle', vol: 0.11, delay: i * 0.06 }));
+      this.noise(0.1, 0.02, 3000);
+    }
+    pause() { this.tone(520, 0.14, { type: 'sine', to: 330, vol: 0.11 }); }
+    resume() { this.tone(330, 0.16, { type: 'sine', to: 560, vol: 0.11 }); }
+    hurt() {
+      this.tone(220, 0.26, { type: 'sawtooth', to: 90, vol: 0.16 });
+      this.tone(160, 0.3, { type: 'square', to: 70, vol: 0.07, delay: 0.02 });
+      this.noise(0.2, 0.07, 520);
+    }
+    explode() {
+      this.noise(0.55, 0.16, 180);
+      this.tone(110, 0.5, { type: 'sine', to: 38, vol: 0.24 });
+      this.tone(220, 0.28, { type: 'sawtooth', to: 50, vol: 0.08, delay: 0.02 });
+    }
+    lifeUp() {
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) =>
+        this.tone(f, 0.5, { type: 'sine', vol: 0.12, delay: i * 0.07, attack: 0.02 }));
+      this.tone(261.63, 0.7, { type: 'triangle', vol: 0.07, delay: 0.05 });
+    }
+    comboUp() {
+      [783.99, 987.77, 1174.66].forEach((f, i) =>
+        this.tone(f, 0.26, { type: 'triangle', vol: 0.09, delay: i * 0.05 }));
+    }
+    record() {
+      [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568.0].forEach((f, i) =>
+        this.tone(f, 1.2, { type: 'sine', vol: 0.13, delay: i * 0.09, attack: 0.03 }));
+      this.noise(0.3, 0.03, 3600);
+    }
+    over() {
+      [392.0, 329.63, 261.63, 196.0].forEach((f, i) =>
+        this.tone(f, 0.5, { type: 'triangle', vol: 0.12, delay: i * 0.14, attack: 0.03 }));
+    }
   }
   window.gameSound = new Sound();
 })();

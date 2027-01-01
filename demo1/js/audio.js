@@ -109,6 +109,44 @@
         this.tone(f, 1.8, { type: 'sine', vol: 0.13, delay: i * 0.11, attack: 0.04 }));
     }
     click() { this.tone(660, 0.09, { type: 'sine', to: 880, vol: 0.1 }); }
+    // ===== 机关与界面音效 =====
+    start() {
+      [392.0, 523.25, 659.25, 783.99].forEach((f, i) =>
+        this.tone(f, 0.3, { type: 'triangle', vol: 0.11, delay: i * 0.06 }));
+      this.noise(0.12, 0.025, 3200);
+    }
+    pause() { this.tone(520, 0.14, { type: 'sine', to: 330, vol: 0.11 }); }
+    resume() { this.tone(330, 0.16, { type: 'sine', to: 560, vol: 0.11 }); }
+    boost() {
+      this.tone(260, 0.34, { type: 'sawtooth', to: 1040, vol: 0.1, attack: 0.01 });
+      this.tone(520, 0.3, { type: 'triangle', to: 1560, vol: 0.08, delay: 0.03 });
+      this.noise(0.24, 0.06, 2400);
+    }
+    bouncer() {
+      this.tone(170, 0.52, { type: 'sine', to: 780, vol: 0.24 });
+      this.tone(340, 0.36, { type: 'triangle', to: 520, vol: 0.1, delay: 0.09 });
+      this.noise(0.1, 0.05, 900);
+    }
+    windUp() {
+      this.noise(0.5, 0.045, 1500);
+      this.tone(280, 0.55, { type: 'sine', to: 920, vol: 0.09, attack: 0.16 });
+      this.tone(420, 0.5, { type: 'triangle', to: 1260, vol: 0.04, attack: 0.2, delay: 0.06 });
+    }
+    windring() {
+      [659.25, 880.0, 1174.66].forEach((f, i) => this.tone(f, 0.5, { type: 'sine', vol: 0.1, delay: i * 0.05 }));
+      this.tone(240, 0.44, { type: 'sine', to: 980, vol: 0.15 });
+      this.noise(0.42, 0.06, 2800);
+    }
+    spinnerHit() {
+      this.tone(190, 0.2, { type: 'square', to: 92, vol: 0.09 });
+      this.tone(760, 0.18, { type: 'triangle', to: 360, vol: 0.07, delay: 0.02 });
+      this.noise(0.16, 0.08, 520);
+    }
+    crumble() {
+      this.noise(0.36, 0.07, 260);
+      this.tone(115, 0.32, { type: 'sawtooth', to: 58, vol: 0.1 });
+      this.tone(560, 0.12, { type: 'square', to: 360, vol: 0.03, delay: 0.07 });
+    }
   }
   window.gameSound = new Sound();
 })();

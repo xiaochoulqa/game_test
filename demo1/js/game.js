@@ -51,13 +51,13 @@
     yaw: Math.PI,
     stun: 0,
   };
-  const stats = { dews: 0, buds: 0, falls: 0, time: 0, combo: 0, comboTimer: 0, maxCombo: 0 };
+  const stats = { dews: 0, buds: 0, falls: 0, time: 0, combo: 0, comboTimer: 0, maxCombo: 0, bounces: 0 };
   let bloomed = new Set();
   let activeCheckpoint = 'P00';
   let finaleTimer = 0;
   let toastTimer = 0;
   let skinIndex = 0;
-  let windringCooldown = 0, bounceLock = 0;
+  let windringCooldown = 0, bounceLock = 0, windSfxCd = 0;
 
   // 存档：解锁进度与每关最佳成绩
   const SAVE_KEY = 'skyEggyProgress_v2';
@@ -77,9 +77,10 @@
     const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
     return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
   }
-  function toast(msg, dur) {
+  function toast(msg, dur, icon) {
     const el = $('toast');
-    el.textContent = msg;
+    if (icon) el.innerHTML = '<img class="toast-ico" src="' + icon + '" alt=""><span>' + msg + '</span>';
+    else el.textContent = msg;
     el.classList.add('show');
     toastTimer = dur || 1.8;
   }
@@ -170,7 +171,7 @@
 
   function resetLevel() {
     stats.dews = 0; stats.buds = 0; stats.falls = 0; stats.time = 0;
-    stats.combo = 0; stats.comboTimer = 0; stats.maxCombo = 0;
+    stats.combo = 0; stats.comboTimer = 0; stats.maxCombo = 0; stats.bounces = 0;
     bloomed = new Set();
     activeCheckpoint = 'P00';
     const start = LEVEL.byId.P00;
@@ -184,7 +185,7 @@
     player.idleTime = 0;
     player.yaw = Math.PI; // 面朝前进方向（-Z），背对镜头
     player.stun = 0;
-    windringCooldown = 0; bounceLock = 0;
+    windringCooldown = 0; bounceLock = 0; windSfxCd = 0;
     world.crumbleControllers.forEach((c) => c.reset());
     world.lanternControllers.forEach((l) => l.reset());
     world.dewObjects.forEach((d) => { d.visible = true; d.userData.collected = false; });
@@ -197,15 +198,13 @@
   }
 
   function startLevel(n) {
-    S.unlock(); S.click();
+    S.unlock(); S.start();
     loadLevel(n);
     state = 'playing';
     show('title', false); show('levels', false); show('pause', false); show('result', false);
     $('hud').classList.add('visible');
     if (window.matchMedia('(pointer:coarse)').matches) $('touch').classList.add('visible');
-    const gTypes = LEVEL.gadgetTypes;
-    const gText = gTypes.length > 2 ? gTypes.length + ' 种机关' : gTypes.map((t) => window.LEVEL_GADGET_NAMES[t]).join(' · ');
-    toast('第 ' + levelNum + ' 关 · ' + LEVEL.name + (gText ? '  ▸ ' + gText : '  ✦'), 2.2);
+    toast('第 ' + levelNum + ' 关 · ' + LEVEL.name, 2.2);
   }
   function startGame() {
     // 从上次解锁的最新关开始，仍可经选关回到任意已解锁关卡
@@ -224,10 +223,12 @@
   function togglePause() {
     if (state === 'playing') {
       state = 'paused';
+      S.unlock(); S.pause();
       show('pause', true);
       $('touch').classList.remove('visible');
     } else if (state === 'paused') {
       state = 'playing';
+      S.resume();
       show('pause', false);
       if (window.matchMedia('(pointer:coarse)').matches) $('touch').classList.add('visible');
     }
@@ -284,11 +285,39 @@
     player.ground = null;
     player.jumpsLeft = 2;
     player.stun = 0;
-    windringCooldown = 0; bounceLock = 0;
+    windringCooldown = 0; bounceLock = 0; windSfxCd = 0;
     world.crumbleControllers.forEach((c) => c.reset());
     S.fall();
     flash();
     toast('回到暖灯旁，再试一次～', 1.5);
+  }
+
+  // 弹板：只占平台边缘一侧，只有脚下（角色中心）落到弹板圆面内才触发，其余平台区域可安全落脚通行
+  function onBouncePad(plat, g) {
+    const cx = (plat.currX != null ? plat.currX : plat.x) + (g.ox || 0);
+    const cz = (plat.currZ != null ? plat.currZ : plat.z) + (g.oz || 0);
+    const dx = player.pos.x - cx, dz = player.pos.z - cz;
+    const r = g.radius || 0.8;
+    return dx * dx + dz * dz <= r * r;
+  }
+  function triggerBouncer(landed, bouncer) {
+    const dest = LEVEL.byId[bouncer.backId];
+    const tx = dest.currX != null ? dest.currX : dest.x;
+    const ty = dest.currY != null ? dest.currY : dest.y;
+    const tz = dest.currZ != null ? dest.currZ : dest.z;
+    const T = 1.05;
+    player.vel.x = (tx - player.pos.x) / T;
+    player.vel.z = (tz - player.pos.z) / T;
+    player.vel.y = (ty - player.pos.y + 0.5 * GRAVITY * T * T) / T;
+    player.grounded = false; player.ground = null;
+    player.jumpsLeft = 2;
+    bounceLock = T;
+    const bc = world.bouncerControllers.get(landed.id);
+    if (bc) bc.pulse();
+    stats.bounces++;
+    eggy.triggerJump(); eggy.pulseSquash(1.1);
+    world.particles.burst(player.pos.clone().add(new THREE.Vector3(0, 0.3, 0)), 0xffa86b, 28, { speed: 5, life: 0.8, size: 0.6, up: 2.4 });
+    S.bouncer();
   }
 
   function angleLerp(a, b, t) {
@@ -321,6 +350,7 @@
       player.stun = Math.max(0, player.stun - dt);
 
       // 上升气流：进入气流柱即自动托起（无需按跳），下一座高平台只能靠气流抵达
+      windSfxCd = Math.max(0, windSfxCd - dt);
       for (const w of world.windControllers) {
         const p = LEVEL.byId[w.g.platformId];
         const cx = (p.currX != null ? p.currX : p.x) + w.g.ox;
@@ -328,6 +358,10 @@
         const py = p.currY != null ? p.currY : p.y;
         const dx = player.pos.x - cx, dz = player.pos.z - cz, dy = player.pos.y - py;
         if (dx * dx + dz * dz < w.g.radius * w.g.radius && dy > -0.25 && dy < w.g.height) {
+          if (windSfxCd <= 0) {
+            windSfxCd = 1.0;
+            S.windUp();
+          }
           player.vel.y = Math.min(9.5, Math.max(6.5, player.vel.y + w.g.force * dt));
           player.grounded = false; player.ground = null;
           player.jumpsLeft = 2;
@@ -352,8 +386,7 @@
             r.pulse();
             eggy.triggerJump(); eggy.pulseSquash(0.9);
             world.particles.burst(player.pos.clone().add(new THREE.Vector3(0, 0.6, 0)), 0x8ef0ff, 26, { speed: 4.8, life: 0.75, size: 0.55, up: 1.8 });
-            S.spring();
-            toast('风圈 · 乘风加速！', 1.2);
+            S.windring();
             break;
           }
         }
@@ -382,8 +415,7 @@
             player.stun = 0.55;
             eggy.pulseSquash(0.6);
             world.particles.burst(player.pos.clone().add(new THREE.Vector3(0, 0.4, 0)), 0xff8a7a, 22, { speed: 4.2, life: 0.7, size: 0.55, up: 1.5 });
-            S.fall();
-            toast('被旋转扫杆弹开了！', 1.2);
+            S.spinnerHit();
             break;
           }
         }
@@ -475,7 +507,10 @@
           S.land();
         }
         const crumble = world.crumbleControllers.get(landed.id);
-        if (crumble) crumble.trigger();
+        if (crumble && crumble.phase === 'idle') {
+          crumble.trigger();
+          S.crumble();
+        }
         const boost = LEVEL.gadgets.find((g) => g.type === 'boost' && g.platformId === landed.id);
         const bouncer = LEVEL.gadgets.find((g) => g.type === 'bouncer' && g.platformId === landed.id);
         if (boost) {
@@ -488,27 +523,9 @@
           if (bc) bc.pulse();
           eggy.triggerJump(); eggy.pulseSquash(1.0);
           world.particles.burst(player.pos.clone().add(new THREE.Vector3(0, 0.2, 0)), 0x8ef0d0, 24, { speed: 4.5, life: 0.7, size: 0.55, up: 1.6 });
-          S.spring();
-          toast('加速带 · 咻！', 1.1);
-        } else if (bouncer) {
-          // 弹板：沿抛物线把玩家弹回主线前两个平台
-          const dest = LEVEL.byId[bouncer.backId];
-          const tx = dest.currX != null ? dest.currX : dest.x;
-          const ty = dest.currY != null ? dest.currY : dest.y;
-          const tz = dest.currZ != null ? dest.currZ : dest.z;
-          const T = 1.05;
-          player.vel.x = (tx - player.pos.x) / T;
-          player.vel.z = (tz - player.pos.z) / T;
-          player.vel.y = (ty - player.pos.y + 0.5 * GRAVITY * T * T) / T;
-          player.grounded = false; player.ground = null;
-          player.jumpsLeft = 2;
-          bounceLock = T;
-          const bc = world.bouncerControllers.get(landed.id);
-          if (bc) bc.pulse();
-          eggy.triggerJump(); eggy.pulseSquash(1.1);
-          world.particles.burst(player.pos.clone().add(new THREE.Vector3(0, 0.3, 0)), 0xffa86b, 28, { speed: 5, life: 0.8, size: 0.6, up: 2.4 });
-          S.spring();
-          toast('弹板 · 弹回前两个平台！', 1.5);
+          S.boost();
+        } else if (bouncer && onBouncePad(landed, bouncer)) {
+          triggerBouncer(landed, bouncer);
         } else if (landed.kind === 'spring') {
           player.vel.y = SPRING_V;
           player.grounded = false; player.ground = null;
@@ -726,4 +743,27 @@
     console.error(err);
     $('load-text').textContent = '加载失败：' + err.message;
   });
+
+  // 调试钩子：仅在 URL 带 #debug 时暴露，用于自动化冒烟测试
+  if (location.hash === '#debug') {
+    window.__d1 = {
+      startLevel,
+      teleport: (x, y, z, vy) => { player.pos.set(x, y, z); player.vel.set(0, vy || 0, 0); player.grounded = false; player.ground = null; player.stun = 0; bounceLock = 0; },
+      snapshot: () => ({
+        state, levelNum, x: +player.pos.x.toFixed(2), y: +player.pos.y.toFixed(2), z: +player.pos.z.toFixed(2),
+        grounded: player.grounded, ground: player.ground ? player.ground.id : null,
+        falls: stats.falls, bounces: stats.bounces || 0, toast: $('toast').classList.contains('show') ? $('toast').textContent : '',
+        gadgets: LEVEL.gadgets.map((g) => ({ type: g.type, platformId: g.platformId, ox: g.ox, oz: g.oz, radius: g.radius })),
+        bouncerPlatform: (LEVEL.gadgets.find((g) => g.type === 'bouncer') || {}).platformId || null,
+        backId: (LEVEL.gadgets.find((g) => g.type === 'bouncer') || {}).backId || null,
+        bouncerPos: (() => {
+          const g = LEVEL.gadgets.find((x) => x.type === 'bouncer');
+          if (!g) return null;
+          const p = LEVEL.byId[g.platformId];
+          const px = p.currX != null ? p.currX : p.x, py = p.currY != null ? p.currY : p.y, pz = p.currZ != null ? p.currZ : p.z;
+          return { px, py, pz, padX: +(px + g.ox).toFixed(2), padZ: +(pz + g.oz).toFixed(2), r: g.radius, pr: p.r };
+        })(),
+      }),
+    };
+  }
 })();

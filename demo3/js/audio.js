@@ -122,6 +122,37 @@
         this.tone(f, 1.8, { type: 'sine', vol: 0.13, delay: i * 0.11, attack: 0.04 }));
     }
     click() { this.tone(660, 0.09, { type: 'sine', to: 880, vol: 0.1 }); }
+    // ===== 跑酷专属音效 =====
+    start() {
+      [440.0, 554.37, 659.25, 880.0].forEach((f, i) =>
+        this.tone(f, 0.26, { type: 'triangle', vol: 0.11, delay: i * 0.055 }));
+    }
+    pause() { this.tone(520, 0.14, { type: 'sine', to: 330, vol: 0.11 }); }
+    resume() { this.tone(330, 0.16, { type: 'sine', to: 560, vol: 0.11 }); }
+    lane() {
+      this.noise(0.1, 0.05, 1900);
+      this.tone(520, 0.1, { type: 'sine', to: 780, vol: 0.08 });
+    }
+    crash() {
+      this.noise(0.34, 0.14, 320);
+      this.tone(150, 0.32, { type: 'sawtooth', to: 55, vol: 0.2 });
+      this.tone(420, 0.18, { type: 'square', to: 120, vol: 0.06, delay: 0.02 });
+    }
+    speedUp(mile) {
+      const base = 523.25 * Math.pow(1.122, Math.max(0, mile - 2) * 2);
+      [1, 1.25, 1.5, 2].forEach((m, i) =>
+        this.tone(base * m, 0.24, { type: 'triangle', vol: 0.1, delay: i * 0.055 }));
+      this.noise(0.3, 0.05, 2600);
+    }
+    record() {
+      [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568.0].forEach((f, i) =>
+        this.tone(f, 1.2, { type: 'sine', vol: 0.13, delay: i * 0.09, attack: 0.03 }));
+      this.noise(0.3, 0.03, 3600);
+    }
+    over() {
+      [392.0, 329.63, 261.63, 196.0].forEach((f, i) =>
+        this.tone(f, 0.5, { type: 'triangle', vol: 0.12, delay: i * 0.14, attack: 0.03 }));
+    }
   }
   window.gameSound = new Sound();
 })();

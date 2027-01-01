@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>星海守卫战 · 蛋仔的浮岛花园</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="damage-layer"></div>
+<div id="speed-fx"></div>
+<div id="hurt-vignette"></div>
+
+<!-- 加载 -->
+<div id="loading" class="overlay visible">
+  <div class="load-inner">
+    <div class="load-orb"></div>
+    <div class="load-title">星海守卫战</div>
+    <div class="load-sub" id="load-text">正在点亮星海战场…</div>
+  </div>
+</div>
+
+<!-- 标题页 -->
+<div id="title" class="overlay">
+  <div class="title-card">
+    <div class="eggy-banner"><span>EGGY · STAR DEFENSE</span><b>星海守卫战</b></div>
+    <p class="tagline">暗星军团从星海边缘涌来！带着蛋仔自动射击、<br>闪避冲刺、升级星能，守住星核竞技场。</p>
+    <div class="gadget-row" aria-label="玩法元素">
+      <span><img src="../assets/eggy/icons/liannu.png" alt="">自动射击</span>
+      <span><img src="../assets/eggy/icons/orbit.png" alt="">星环护体</span>
+      <span><img src="../assets/eggy/icons/thunder.png" alt="">连锁闪电</span>
+      <span><img src="../assets/eggy/icons/bomb-time.png" alt="">暗星领主</span>
+    </div>
+    <div class="skin-row" id="title-skins"></div>
+    <button class="btn eggy-btn big" id="btn-start">开始守卫</button>
+    <div class="controls-hint">
+      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 方向键 移动 · 自动射击最近的敌人</span>
+      <span><kbd>空格</kbd> / <kbd>Shift</kbd> 星闪冲刺（短暂无敌） · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 选择强化</span>
+      <span><kbd>Esc</kbd> / <kbd>P</kbd> 暂停 · 每 5 波迎战暗星领主</span>
+    </div>
+    <div class="best-line" id="title-best"></div>
+    <a class="back-link" href="../index.html">← 返回游戏盒子</a>
+  </div>
+  <button class="icon-btn corner" id="btn-mute-title" title="音效开关">🔊</button>
+</div>
+
+<!-- HUD -->
+<div id="hud">
+  <div class="hud-left">
+    <div class="vital">
+      <span class="vital-ico hp">♥</span>
+      <div class="bar hp-bar"><div class="bar-fill" id="hp-fill"></div></div>
+      <span class="vital-num" id="hp-text">5 / 5</span>
+    </div>
+    <div class="vital">
+      <span class="lv-badge" id="lv-badge">Lv.1</span>
+      <div class="bar xp-bar"><div class="bar-fill" id="xp-fill"></div></div>
+      <span class="vital-num" id="xp-text">0 / 13</span>
+    </div>
+    <div class="upg-strip" id="upg-strip"></div>
+  </div>
+  <div class="hud-center">
+    <div class="wave-pill"><span id="wave-label">第 1 波</span><span class="wave-dot">·</span><span id="wave-timer">20s</span></div>
+    <div class="boss-bar" id="boss-bar">
+      <div class="boss-name"><span id="boss-name">暗星领主</span><span id="boss-hp-text"></span></div>
+      <div class="bar boss-track"><div class="bar-fill" id="boss-fill"></div></div>
+    </div>
+  </div>
+  <div class="hud-right">
+    <div class="score-box"><small>得分</small><b id="stat-score">0</b></div>
+    <div class="score-box"><small>击败</small><b id="stat-kills">0</b></div>
+    <div class="hud-btns">
+      <button class="icon-btn" id="btn-mute" title="音效开关">🔊</button>
+      <button class="icon-btn" id="btn-pause" title="暂停">⏸</button>
+    </div>
+  </div>
+  <div class="wave-banner" id="wave-banner"><b id="wave-banner-title"></b><span id="wave-banner-sub"></span></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<!-- 移动端触控 -->
+<div id="touch">
+  <div class="joystick" id="joystick"><div class="knob" id="knob"></div></div>
+  <button class="dash-btn" id="touch-dash" type="button" aria-label="冲刺">
+    <img src="../assets/eggy/icons/dash.png" alt="" draggable="false">
+    <span id="dash-cd"></span>
+  </button>
+</div>
+<div class="bgm-tip" id="bgm-tip"><span class="bgm-note">♪</span><span id="bgm-tip-text">背景音乐加载中…</span></div>
+
+<!-- 升级三选一 -->
+<div id="levelup" class="overlay">
+  <div class="lv-panel">
+    <div class="lv-kicker">LEVEL UP · 星能觉醒</div>
+    <h2 id="lv-title">选择一项强化</h2>
+    <div class="lv-cards" id="lv-cards"></div>
+    <div class="lv-hint">点击卡片，或按 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 选择</div>
+  </div>
+</div>
+
+<!-- 暂停 -->
+<div id="pause" class="overlay">
+  <div class="panel">
+    <h2>暂停整备</h2>
+    <p class="panel-sub" id="pause-sub">星海会等你回来</p>
+    <div class="skin-row" id="pause-skins"></div>
+    <div class="panel-actions">
+      <button class="btn eggy-btn" id="btn-resume">继续守卫</button>
+      <button class="btn" id="btn-restart-pause">重新开始</button>
+      <button class="btn ghost" id="btn-home">返回标题</button>
+    </div>
+  </div>
+</div>
+
+<!-- 结算 -->
+<div id="result" class="overlay">
+  <div class="panel result-panel">
+    <div class="result-kicker" id="res-kicker">星核失守</div>
+    <h2 id="res-title">本轮结算</h2>
+    <div class="grade" id="grade">B</div>
+    <div class="result-stats">
+      <div><span>抵达波次</span><strong id="res-wave">1</strong></div>
+      <div><span>击败敌人</span><strong id="res-kills">0</strong></div>
+      <div><span>星能等级</span><strong id="res-level">Lv.1</strong></div>
+      <div><span>守卫用时</span><strong id="res-time">00:00</strong></div>
+      <div><span>本局得分</span><strong id="res-score">0</strong></div>
+      <div><span>历史最高</span><strong id="res-best">0</strong></div>
+    </div>
+    <div class="panel-actions">
+      <button class="btn eggy-btn" id="btn-again">再来一局</button>
+      <button class="btn ghost" id="btn-home-result">返回游戏盒子</button>
+    </div>
+  </div>
+</div>
+<div id="flash"></div>
+
+<script src="js/three.min.js"></script>
+<script src="js/eggy-data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/eggy.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

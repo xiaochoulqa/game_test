@@ -669,19 +669,21 @@
           },
         });
       } else if (g.type === 'bouncer') {
-        // 弹板：踩上后把玩家弹回主线前两个平台
+        // 弹板：贴在平台边缘一侧的小圆垫，踩中才把玩家弹回主线前两个平台
         const grp = new THREE.Group();
-        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.9, 0.18, 24),
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.74, 0.14, 24),
           new THREE.MeshStandardMaterial({ color: 0xe8725a, roughness: 0.5 }));
-        base.position.y = 0.09;
-        const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.82, 0.16, 24),
+        base.position.y = 0.07;
+        const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.7, 0.12, 24),
           new THREE.MeshStandardMaterial({ color: 0xffb15c, emissive: 0xd8642c, emissiveIntensity: 0.4, roughness: 0.35 }));
-        pad.position.y = 0.26;
-        const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.42, 3),
+        pad.position.y = 0.2;
+        const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.34, 3),
           new THREE.MeshBasicMaterial({ color: 0xfff7dd }));
-        arrow.position.y = 0.55;
+        arrow.position.y = 0.44;
         arrow.scale.set(1, 1, 0.28);
         grp.add(base, pad, arrow);
+        grp.position.set(g.ox || 0, 0, g.oz || 0);
+        if (g.scale && g.scale !== 1) grp.scale.setScalar(g.scale);
         island.add(grp);
         let squash = 0;
         bouncerControllers.set(g.platformId, {
@@ -691,7 +693,7 @@
             squash = Math.max(0, squash - dt * 3.2);
             const s = 1 + Math.sin(squash * Math.PI) * 0.24;
             pad.scale.set(s, 1 / s, s);
-            arrow.position.y = 0.55 + Math.sin(t * 5) * 0.07;
+            arrow.position.y = 0.44 + Math.sin(t * 5) * 0.06;
             pad.material.emissiveIntensity = 0.4 + squash * 1.2;
           },
         });
