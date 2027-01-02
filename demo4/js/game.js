@@ -23,7 +23,7 @@
     { id: 'crit', name: '暴击星芒', icon: 'crit', max: 4, desc: (l) => '暴击率 +12%，暴击伤害 +35%。' },
     { id: 'missile', name: '追踪飞弹', icon: 'missile', max: 4, desc: (l) => '定期发射追踪飞弹，命中后小范围爆炸。' },
     { id: 'meteor', name: '天降陨石', icon: 'meteor', max: 4, desc: (l) => '定期召唤陨石轰击敌群，造成范围伤害。' },
-    { id: 'blast-matrix', name: '爆裂星阵', icon: 'blast-matrix', max: 4, desc: (l) => '击败敌人时引发星爆，波及周围敌人。' },
+    { id: 'blast-matrix', name: '爆裂星阵', icon: 'blast-matrix', max: 4, desc: (l) => '击败敌人时引发小范围星爆（有短暂触发间隔），波及周围敌人。' },
     { id: 'frost', name: '霜冻星环', icon: 'frost', max: 4, desc: (l) => '星弹减速敌人，并对减速目标造成额外伤害。' },
     { id: 'blood', name: '嗜血星刃', icon: 'blood', max: 4, desc: (l) => '击败敌人有概率回复生命。' },
     { id: 'lucky-bag', name: '百宝福袋', icon: 'lucky-bag', max: 4, desc: (l) => '拾取范围 +35%，掉落率 +12%。' },
@@ -70,6 +70,7 @@
   let upgLv = {};
   let enemies = [], bolts = [], ebullets = [], pickups = [], missiles = [], meteors = [], fxLines = [], rings = [], turrets = [], orbs = [], particles = [];
   let auraMesh = null, orbTick = 0, auraTick = 0, missileTimer = 0, meteorTimer = 0, bombTimer = 0, droneTimer = 0, fireTimer = 0, regenAcc = 0;
+  let killBlastCd = 0, bombDropCd = 0; // 爆裂星阵触发间隔 / 星爆拾取物掉落间隔
   let arenaCrystals = [], arenaRocks = [], bossRef = null;
   let dmgPool = [], dmgActive = [];
 
@@ -642,9 +643,10 @@
       }
     }
     dropLoot(e);
-    // 爆裂星阵：击杀爆炸
-    if (p.killBlastLv > 0 && !e.isBoss) {
-      const rad = 1.4 + 0.35 * p.killBlastLv, dmg = 14 + 8 * p.killBlastLv;
+    // 爆裂星阵：击杀爆炸（范围随等级小幅成长，带触发间隔，避免连锁清屏）
+    if (p.killBlastLv > 0 && !e.isBoss && killBlastCd <= 0) {
+      killBlastCd = Math.max(0.42, 0.72 - 0.08 * (p.killBlastLv - 1)); // Lv1 0.72s → Lv4 0.48s
+      const rad = 1.0 + 0.2 * p.killBlastLv, dmg = 14 + 8 * p.killBlastLv;
       spawnRing(e.x, e.z, 0xffb86b, 0.3, rad, 0.28, 0.75);
       splashDamage(e.x, e.z, rad, dmg, e);
     }
@@ -1048,7 +1050,8 @@
   function dropLoot(e) {
     if (e.isBoss) {
       for (let i = 0; i < 14; i++) spawnPickup('xp', e.x + (Math.random() - 0.5) * 3, e.z + (Math.random() - 0.5) * 3, 4);
-      spawnPickup('heal', e.x + 1.4, e.z, 1); spawnPickup('magnet', e.x - 1.4, e.z, 1); spawnPickup('bomb', e.x, e.z + 1.4, 1);
+      spawnPickup('heal', e.x + 1.4, e.z, 1); spawnPickup('magnet', e.x - 1.4, e.z, 1);
+      if (bombDropCd <= 0) { spawnPickup('bomb', e.x, e.z + 1.4, 1); bombDropCd = 16; }
       return;
     }
     if (e.type === 'elite') {
@@ -1065,7 +1068,14 @@
     const healC = 0.07 * p.dropMul, magC = 0.028 * p.dropMul, bombC = 0.02 * p.dropMul;
     if (r < healC) spawnPickup('heal', e.x, e.z, 1);
     else if (r < healC + magC) spawnPickup('magnet', e.x, e.z, 1);
-    else if (r < healC + magC + bombC) spawnPickup('bomb', e.x, e.z, 1);
+    else if (r < healC + magC + bombC) {
+      // 星爆：有掉落间隔，且场上同时只允许存在一个
+      const hasBomb = pickups.some((q) => q.type === 'bomb');
+      if (bombDropCd <= 0 && !hasBomb) {
+        spawnPickup('bomb', e.x, e.z, 1);
+        bombDropCd = 16;
+      }
+    }
   }
 
   function updatePickups(dt) {
@@ -1111,12 +1121,19 @@
       spawnRing(p.x, p.z, 0x9fb8ff, 0.5, p.pickupR + 8, 0.5, 0.7);
       toast('星磁脉冲 · 全场拾取！', 1.3, ICON('lucky-bag'));
     } else if (q.type === 'bomb') {
+      // 星爆：只清除玩家周围一定范围内的敌人（不再是全场清屏）
+      const rad = 7.0;
       S.explode(); shake = Math.max(shake, 0.6);
-      spawnRing(p.x, p.z, 0xff7b9a, 1, 14, 0.6, 0.9);
+      spawnRing(p.x, p.z, 0xff7b9a, 1, rad, 0.6, 0.9);
       spawnBurst({ x: p.x, y: 1, z: p.z }, [0xff7b9a, 0xffd166, 0x9fe8ff], 40, { speed: 9, life: 0.8, size: 0.8 });
       const dmg = 70 + wave * 12;
-      for (let i = enemies.length - 1; i >= 0; i--) { const e = enemies[i]; if (!e.dead) damageEnemy(e, dmg, false, true); }
-      toast('星爆清除！', 1.4, ICON('bomb-time'));
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const e = enemies[i];
+        if (e.dead) continue;
+        const dx = e.x - p.x, dz = e.z - p.z, rr2 = rad + e.r;
+        if (dx * dx + dz * dz <= rr2 * rr2) damageEnemy(e, dmg, false, true);
+      }
+      toast('星爆清除 · 周围敌人！', 1.4, ICON('bomb-time'));
     }
   }
 
@@ -1317,6 +1334,7 @@
     elapsed = 0; score = 0; kills = 0; wave = 1; waveTimer = 0; spawnTimer = 1.4; eliteSpawned = false;
     pendingLevels = 0; currentChoices = [];
     missileTimer = 2.0; meteorTimer = 3.0; bombTimer = 5.0; droneTimer = 6.0; fireTimer = 0; orbTick = 0; auraTick = 0; regenAcc = 0;
+    killBlastCd = 0; bombDropCd = 0;
     shake = 0; hurtFlashT = 0;
     $('hurt-vignette').classList.remove('show');
     $('boss-bar').classList.remove('show');
@@ -1416,6 +1434,8 @@
   function step(dt) {
     elapsed += dt;
     waveTimer -= dt;
+    if (killBlastCd > 0) killBlastCd -= dt;
+    if (bombDropCd > 0) bombDropCd -= dt;
     p.invuln = Math.max(0, p.invuln - dt);
     p.dashCd = Math.max(0, p.dashCd - dt);
 
