@@ -30,7 +30,7 @@
         if (AC) {
           this.ctx = new AC();
           this.master = this.ctx.createGain();
-          this.master.gain.value = this.muted ? 0 : 0.55;
+          this.master.gain.value = 0.55;
           this.master.connect(this.ctx.destination);
         }
       }
@@ -61,13 +61,13 @@
       this.bgmDuck = on ? 0.35 : 1;
       if (this.bgm) this.bgm.volume = 0.5 * this.bgmDuck;
     }
+    // 仅切换背景音乐；音效始终开启
     setMuted(m) {
       this.muted = m;
-      if (this.master) this.master.gain.setTargetAtTime(m ? 0 : 0.55, this.ctx.currentTime, 0.05);
       if (this.bgm) this.bgm.muted = m;
     }
     tone(freq, dur, opts = {}) {
-      if (!this.ctx || this.muted) return;
+      if (!this.ctx) return;
       const t = this.ctx.currentTime + (opts.delay || 0);
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
@@ -84,7 +84,7 @@
       osc.stop(t + dur + 0.03);
     }
     noise(dur, vol, filterFreq, type, delay) {
-      if (!this.ctx || this.muted) return;
+      if (!this.ctx) return;
       const t = this.ctx.currentTime + (delay || 0);
       const len = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
       const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);

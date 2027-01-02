@@ -28,13 +28,13 @@
     { id: 'blood', name: '嗜血星刃', icon: 'blood', max: 4, desc: (l) => '击败敌人有概率回复生命。' },
     { id: 'lucky-bag', name: '百宝福袋', icon: 'lucky-bag', max: 4, desc: (l) => '拾取范围 +35%，掉落率 +12%。' },
     { id: 'turret', name: '极光炮塔', icon: 'turret', max: 3, desc: (l) => '召唤环绕的极光炮塔，自动射击最近的敌人。' },
-    { id: 'sword-shield', name: '守护剑阵', icon: 'sword-shield', max: 3, desc: (l) => '生命上限 +1，受到的伤害降低 10%。' },
+    { id: 'sword-shield', name: '守护剑阵', icon: 'sword-shield', max: 3, desc: (l) => '生命上限 +20，受到的伤害降低 10%。' },
     { id: 'clover', name: '四叶幸运', icon: 'clover', max: 3, desc: (l) => '暴击率 +8%，经验获取 +12%。' },
-    { id: 'heal', name: '妙手回春', icon: 'heal', max: 3, desc: (l) => '生命上限 +1，并持续缓慢回复生命。' },
+    { id: 'heal', name: '妙手回春', icon: 'heal', max: 3, desc: (l) => '生命上限 +20，并持续缓慢回复生命。' },
     { id: 'blast', name: '爆裂试炼', icon: 'blast', max: 4, desc: (l) => '星弹命中时爆炸，范围与伤害提升。' },
     { id: 'dash', name: '急速突击', icon: 'dash', max: 3, desc: (l) => '冲刺冷却 -20%，冲刺路径造成伤害。' },
     { id: 'fire', name: '火焰弹', icon: 'fire', max: 4, desc: (l) => '星弹点燃敌人，持续灼烧 2.5 秒。' },
-    { id: 'heal-drone', name: '治疗无人机', icon: 'heal-drone', max: 3, desc: (l) => '定期释放治疗波，回复 1 点生命。' },
+    { id: 'heal-drone', name: '治疗无人机', icon: 'heal-drone', max: 3, desc: (l) => '定期释放治疗波，回复 20 点生命。' },
     { id: 'bomb-time', name: '暗星炸弹', icon: 'bomb-time', max: 3, desc: (l) => '定期在敌群最密集处引爆大范围炸弹。' },
   ];
   const UPG_BY_ID = {};
@@ -42,18 +42,18 @@
 
   // ===================== 敌人定义 =====================
   const ENEMY_DEFS = {
-    dust:     { name: '星尘团',   hp: 16, speed: 2.9,  r: 0.55, dmg: 1, xp: 1, score: 10, color: 0x8a6cff, emissive: 0x4a2ecc, geo: 'ico' },
-    dart:     { name: '疾风兽',   hp: 10, speed: 5.1,  r: 0.46, dmg: 1, xp: 1, score: 12, color: 0xff8a5c, emissive: 0xd2452a, geo: 'cone' },
-    tank:     { name: '铁甲龟',   hp: 60, speed: 1.95, r: 0.86, dmg: 2, xp: 3, score: 28, color: 0x6f8fc9, emissive: 0x2a4a8a, geo: 'dodeca' },
-    caster:   { name: '幽灵灯',   hp: 24, speed: 2.35, r: 0.6,  dmg: 1, xp: 2, score: 22, color: 0x4fe0d0, emissive: 0x1a8a88, geo: 'octa' },
-    splitter: { name: '裂变星泡', hp: 28, speed: 2.35, r: 0.68, dmg: 1, xp: 2, score: 26, color: 0x9be86a, emissive: 0x3a8a22, geo: 'ico' },
-    shard:    { name: '裂变碎片', hp: 9,  speed: 3.7,  r: 0.36, dmg: 1, xp: 1, score: 5,  color: 0xc8ff8a, emissive: 0x5ab02a, geo: 'ico' },
-    bomber:   { name: '爆裂星虫', hp: 22, speed: 3.3,  r: 0.56, dmg: 1, xp: 2, score: 30, color: 0xffb347, emissive: 0xff5a22, geo: 'dodeca' },
-    charger:  { name: '狂角冲兽', hp: 42, speed: 2.3,  r: 0.8,  dmg: 2, xp: 3, score: 36, color: 0xff6b6b, emissive: 0xa01616, geo: 'ico' },
-    healer:   { name: '星祝祭司', hp: 34, speed: 2.2,  r: 0.62, dmg: 1, xp: 3, score: 34, color: 0x5cf2b0, emissive: 0x127a52, geo: 'octa' },
-    spiral:   { name: '幻旋眼',   hp: 30, speed: 1.95, r: 0.64, dmg: 1, xp: 3, score: 38, color: 0xffd45c, emissive: 0xa06a10, geo: 'ico' },
-    elite:    { name: '星兽',     hp: 155, speed: 3.15, r: 1.05, dmg: 2, xp: 8, score: 80, color: 0xffc24d, emissive: 0xb06a10, geo: 'ico' },
-    boss:     { name: '暗星领主', hp: 950, speed: 2.1, r: 2.1, dmg: 2, xp: 60, score: 500, color: 0x6a3bd6, emissive: 0x3a1a9a, geo: 'dodeca' },
+    dust:     { name: '星尘团',   hp: 16, speed: 2.9,  r: 0.55, dmg: 20, xp: 1, score: 10, color: 0x8a6cff, emissive: 0x4a2ecc, geo: 'ico' },
+    dart:     { name: '疾风兽',   hp: 10, speed: 5.1,  r: 0.46, dmg: 20, xp: 1, score: 12, color: 0xff8a5c, emissive: 0xd2452a, geo: 'cone' },
+    tank:     { name: '铁甲龟',   hp: 60, speed: 1.95, r: 0.86, dmg: 40, xp: 3, score: 28, color: 0x6f8fc9, emissive: 0x2a4a8a, geo: 'dodeca' },
+    caster:   { name: '幽灵灯',   hp: 24, speed: 2.35, r: 0.6,  dmg: 20, xp: 2, score: 22, color: 0x4fe0d0, emissive: 0x1a8a88, geo: 'octa' },
+    splitter: { name: '裂变星泡', hp: 28, speed: 2.35, r: 0.68, dmg: 20, xp: 2, score: 26, color: 0x9be86a, emissive: 0x3a8a22, geo: 'ico' },
+    shard:    { name: '裂变碎片', hp: 9,  speed: 3.7,  r: 0.36, dmg: 20, xp: 1, score: 5,  color: 0xc8ff8a, emissive: 0x5ab02a, geo: 'ico' },
+    bomber:   { name: '爆裂星虫', hp: 22, speed: 3.3,  r: 0.56, dmg: 20, xp: 2, score: 30, color: 0xffb347, emissive: 0xff5a22, geo: 'dodeca' },
+    charger:  { name: '狂角冲兽', hp: 42, speed: 2.3,  r: 0.8,  dmg: 40, xp: 3, score: 36, color: 0xff6b6b, emissive: 0xa01616, geo: 'ico' },
+    healer:   { name: '星祝祭司', hp: 34, speed: 2.2,  r: 0.62, dmg: 20, xp: 3, score: 34, color: 0x5cf2b0, emissive: 0x127a52, geo: 'octa' },
+    spiral:   { name: '幻旋眼',   hp: 30, speed: 1.95, r: 0.64, dmg: 20, xp: 3, score: 38, color: 0xffd45c, emissive: 0xa06a10, geo: 'ico' },
+    elite:    { name: '星兽',     hp: 155, speed: 3.15, r: 1.05, dmg: 40, xp: 8, score: 80, color: 0xffc24d, emissive: 0xb06a10, geo: 'ico' },
+    boss:     { name: '暗星领主', hp: 950, speed: 2.1, r: 2.1, dmg: 40, xp: 60, score: 500, color: 0x6a3bd6, emissive: 0x3a1a9a, geo: 'dodeca' },
   };
   const WAVE_LEN = 20;
 
@@ -76,7 +76,7 @@
   // 玩家
   const p = {
     x: 0, z: 0, vx: 0, vz: 0, kx: 0, kz: 0, yaw: Math.PI,
-    hp: 6, maxHp: 6, level: 1, xp: 0, xpNeed: 12,
+    hp: 100, maxHp: 100, level: 1, xp: 0, xpNeed: 12,
     invuln: 0, dashT: 0, dashCd: 0, dashCdMax: 2.8, dashX: 0, dashZ: 1, dashDmg: 0, dashHit: null,
     // 由 recalc 计算
     moveSpeed: 7.6, fireInterval: 0.3, shots: 1, dmg: 12, crit: 0.08, critMul: 2.2, pickupR: 3.0, xpMul: 1, dropMul: 1,
@@ -650,8 +650,8 @@
     }
     // 嗜血星刃：击杀回血
     if (p.bloodLv > 0 && p.hp < p.maxHp && Math.random() < 0.14 + 0.06 * p.bloodLv) {
-      p.hp = Math.min(p.maxHp, p.hp + 0.7);
-      spawnDmg({ x: p.x, y: 1.8, z: p.z }, '+0.7', 'heal');
+      p.hp = Math.min(p.maxHp, p.hp + 14);
+      spawnDmg({ x: p.x, y: 1.8, z: p.z }, '+14', 'heal');
     }
   }
 
@@ -723,7 +723,7 @@
       if (!gone) {
         const dx = p.x - b.x, dz = p.z - b.z;
         if (dx * dx + dz * dz < (b.r + 0.45) * (b.r + 0.45)) {
-          if (p.invuln <= 0 && p.dashT <= 0) hurtPlayer(1, b.x, b.z);
+          if (p.invuln <= 0 && p.dashT <= 0) hurtPlayer(20, b.x, b.z);
           gone = true;
         }
       }
@@ -739,7 +739,7 @@
     spawnBurst({ x: e.x, y: 0.7, z: e.z }, [0xffb347, 0xff5a22, 0xffe29a], 22, { speed: 6, life: 0.6, size: 0.7, up: 1.2 });
     S.explode(); shake = Math.max(shake, 0.35);
     const pdx = p.x - e.x, pdz = p.z - e.z;
-    if (pdx * pdx + pdz * pdz < (rad + 0.4) * (rad + 0.4)) hurtPlayer(2, e.x, e.z);
+    if (pdx * pdx + pdz * pdz < (rad + 0.4) * (rad + 0.4)) hurtPlayer(40, e.x, e.z);
     // 自爆波及其他敌人（同类除外）
     for (let i = enemies.length - 1; i >= 0; i--) {
       const o = enemies[i];
@@ -1102,8 +1102,8 @@
       S.xp();
       gainXp(q.value);
     } else if (q.type === 'heal') {
-      p.hp = Math.min(p.maxHp, p.hp + 1.5);
-      S.heal(); spawnDmg({ x: p.x, y: 1.9, z: p.z }, '+1.5', 'heal');
+      p.hp = Math.min(p.maxHp, p.hp + 30);
+      S.heal(); spawnDmg({ x: p.x, y: 1.9, z: p.z }, '+30', 'heal');
       toast('星愈药水 · 回复生命', 1.2, ICON('heal'));
     } else if (q.type === 'magnet') {
       pickups.forEach((it) => { it.pulled = true; });
@@ -1123,7 +1123,7 @@
   // ===================== 玩家：移动 / 冲刺 / 受伤 / 升级 =====================
   function recalc() {
     const L = (id) => upgLv[id] || 0;
-    p.maxHp = 6 + L('sword-shield') + L('heal');
+    p.maxHp = 100 + 20 * L('sword-shield') + 20 * L('heal');
     p.moveSpeed = 7.6 * (1 + 0.10 * L('swift'));
     p.fireInterval = 0.30 / (1 + 0.10 * L('swift'));
     p.shots = 1 + L('liannu');
@@ -1136,7 +1136,7 @@
     p.range = 12 * (1 + 0.15 * L('star-field'));
     p.boltSpeed = 20 * (1 + 0.15 * L('star-field'));
     p.dr = Math.min(0.55, 0.10 * L('sword-shield'));
-    p.regen = 0.35 * L('heal');
+    p.regen = 7 * L('heal');
     p.dashCdMax = 2.6 * Math.pow(0.8, L('dash'));
     p.dashDmg = 35 * L('dash');
     p.orbCount = L('orbit');
@@ -1183,7 +1183,7 @@
 
   function hurtPlayer(dmg, sx, sz) {
     if (state !== 'playing' || p.invuln > 0 || p.dashT > 0) return;
-    const real = Math.max(0.5, dmg * (1 - p.dr));
+    const real = Math.max(10, dmg * (1 - p.dr));
     p.hp -= real; p.invuln = 1.15;
     S.hurt(); shake = Math.max(shake, 0.5);
     hurtFlashT = 0.35; $('hurt-vignette').classList.add('show');
@@ -1311,7 +1311,7 @@
     clearField();
     upgLv = {};
     p.x = 0; p.z = 0; p.vx = 0; p.vz = 0; p.kx = 0; p.kz = 0; p.yaw = Math.PI;
-    p.hp = 6; p.level = 1; p.xp = 0; p.xpNeed = xpNeed(1);
+    p.hp = 100; p.level = 1; p.xp = 0; p.xpNeed = xpNeed(1);
     p.invuln = 0; p.dashT = 0; p.dashCd = 0; p.dashHit = null;
     recalc(); p.hp = p.maxHp;
     elapsed = 0; score = 0; kills = 0; wave = 1; waveTimer = 0; spawnTimer = 1.4; eliteSpawned = false;
@@ -1463,8 +1463,8 @@
       if (droneTimer <= 0) {
         droneTimer = Math.max(4.0, 8.5 - 1.5 * p.healDroneLv);
         if (p.hp < p.maxHp) {
-          p.hp = Math.min(p.maxHp, p.hp + 1);
-          spawnDmg({ x: p.x, y: 1.9, z: p.z }, '+1', 'heal');
+          p.hp = Math.min(p.maxHp, p.hp + 20);
+          spawnDmg({ x: p.x, y: 1.9, z: p.z }, '+20', 'heal');
           spawnRing(p.x, p.z, 0x7dffb0, 0.4, 2.6, 0.45, 0.8);
           S.heal();
         }
@@ -1941,7 +1941,7 @@
     });
   }
   function syncMute() {
-    const icon = S.muted ? '🔇' : '🔊';
+    const icon = S.muted ? '🔇' : '🎵';
     if ($('btn-mute')) $('btn-mute').textContent = icon;
     if ($('btn-mute-title')) $('btn-mute-title').textContent = icon;
   }
