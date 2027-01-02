@@ -392,7 +392,7 @@
     if (enemies.length > 90) return null;
     const def = ENEMY_DEFS[type];
     const isBoss = type === 'boss';
-    const hpMul = isBoss ? 1 + (Math.floor(w / 5) - 1) * 0.55 : 1 + (w - 1) * 0.115;
+    const hpMul = isBoss ? 1 + (Math.floor(w / 5) - 1) * 0.55 : 1 + (w - 1) * 0.14;
     const a = Math.random() * TAU;
     const rad = isBoss ? ARENA_R - 2.6 : ARENA_R - 0.7 - Math.random() * 1.2;
     let x = Math.cos(a) * rad, z = Math.sin(a) * rad;
