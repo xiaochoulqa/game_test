@@ -42,12 +42,18 @@
 
   // ===================== 敌人定义 =====================
   const ENEMY_DEFS = {
-    dust:   { name: '星尘团', hp: 14, speed: 2.75, r: 0.55, dmg: 1, xp: 1, score: 10, color: 0x8a6cff, emissive: 0x4a2ecc, geo: 'ico' },
-    dart:   { name: '疾风兽', hp: 9,  speed: 4.8,  r: 0.46, dmg: 1, xp: 1, score: 12, color: 0xff8a5c, emissive: 0xd2452a, geo: 'cone' },
-    tank:   { name: '铁甲龟', hp: 50, speed: 1.8,  r: 0.86, dmg: 2, xp: 3, score: 28, color: 0x6f8fc9, emissive: 0x2a4a8a, geo: 'dodeca' },
-    caster: { name: '幽灵灯', hp: 22, speed: 2.25, r: 0.6,  dmg: 1, xp: 2, score: 22, color: 0x4fe0d0, emissive: 0x1a8a88, geo: 'octa' },
-    elite:  { name: '星兽',   hp: 140, speed: 3.0, r: 1.05, dmg: 2, xp: 8, score: 80, color: 0xffc24d, emissive: 0xb06a10, geo: 'ico' },
-    boss:   { name: '暗星领主', hp: 900, speed: 2.1, r: 2.1, dmg: 2, xp: 60, score: 500, color: 0x6a3bd6, emissive: 0x3a1a9a, geo: 'dodeca' },
+    dust:     { name: '星尘团',   hp: 16, speed: 2.9,  r: 0.55, dmg: 1, xp: 1, score: 10, color: 0x8a6cff, emissive: 0x4a2ecc, geo: 'ico' },
+    dart:     { name: '疾风兽',   hp: 10, speed: 5.1,  r: 0.46, dmg: 1, xp: 1, score: 12, color: 0xff8a5c, emissive: 0xd2452a, geo: 'cone' },
+    tank:     { name: '铁甲龟',   hp: 60, speed: 1.95, r: 0.86, dmg: 2, xp: 3, score: 28, color: 0x6f8fc9, emissive: 0x2a4a8a, geo: 'dodeca' },
+    caster:   { name: '幽灵灯',   hp: 24, speed: 2.35, r: 0.6,  dmg: 1, xp: 2, score: 22, color: 0x4fe0d0, emissive: 0x1a8a88, geo: 'octa' },
+    splitter: { name: '裂变星泡', hp: 28, speed: 2.35, r: 0.68, dmg: 1, xp: 2, score: 26, color: 0x9be86a, emissive: 0x3a8a22, geo: 'ico' },
+    shard:    { name: '裂变碎片', hp: 9,  speed: 3.7,  r: 0.36, dmg: 1, xp: 1, score: 5,  color: 0xc8ff8a, emissive: 0x5ab02a, geo: 'ico' },
+    bomber:   { name: '爆裂星虫', hp: 22, speed: 3.3,  r: 0.56, dmg: 1, xp: 2, score: 30, color: 0xffb347, emissive: 0xff5a22, geo: 'dodeca' },
+    charger:  { name: '狂角冲兽', hp: 42, speed: 2.3,  r: 0.8,  dmg: 2, xp: 3, score: 36, color: 0xff6b6b, emissive: 0xa01616, geo: 'ico' },
+    healer:   { name: '星祝祭司', hp: 34, speed: 2.2,  r: 0.62, dmg: 1, xp: 3, score: 34, color: 0x5cf2b0, emissive: 0x127a52, geo: 'octa' },
+    spiral:   { name: '幻旋眼',   hp: 30, speed: 1.95, r: 0.64, dmg: 1, xp: 3, score: 38, color: 0xffd45c, emissive: 0xa06a10, geo: 'ico' },
+    elite:    { name: '星兽',     hp: 155, speed: 3.15, r: 1.05, dmg: 2, xp: 8, score: 80, color: 0xffc24d, emissive: 0xb06a10, geo: 'ico' },
+    boss:     { name: '暗星领主', hp: 950, speed: 2.1, r: 2.1, dmg: 2, xp: 60, score: 500, color: 0x6a3bd6, emissive: 0x3a1a9a, geo: 'dodeca' },
   };
   const WAVE_LEN = 20;
 
@@ -106,6 +112,7 @@
     MAT.boltCrit = new THREE.MeshBasicMaterial({ color: 0xffd75e });
     MAT.ebullet = new THREE.MeshBasicMaterial({ color: 0xff6a8a });
     MAT.ebulletBoss = new THREE.MeshBasicMaterial({ color: 0xc06bff });
+    MAT.ebulletSpiral = new THREE.MeshBasicMaterial({ color: 0xffb347 });
     MAT.shadow = new THREE.MeshBasicMaterial({ color: 0x05061a, transparent: true, opacity: 0.32, depthWrite: false });
   }
   function radialCanvasTexture() {
@@ -456,6 +463,62 @@
           spike.rotation.z = -Math.cos(a2) * 0.5; spike.rotation.x = Math.sin(a2) * 0.5;
           body.add(spike);
         }
+      } else if (type === 'splitter') {
+        // 裂变星泡：身边两颗小泡环绕
+        const orb = new THREE.Group();
+        const bm = new THREE.MeshStandardMaterial({ color: 0xc8ff8a, emissive: 0x4a9a2a, emissiveIntensity: 0.5, roughness: 0.4, flatShading: true });
+        for (let i = 0; i < 2; i++) {
+          const b = new THREE.Mesh(GEO.ico, bm);
+          b.scale.setScalar(r * 0.42);
+          b.position.set(Math.cos(i * Math.PI) * r * 1.0, r * 0.15, Math.sin(i * Math.PI) * r * 1.0);
+          orb.add(b);
+        }
+        body.add(orb); group.userData.orbit = orb;
+      } else if (type === 'bomber') {
+        // 爆裂星虫：浑身尖刺
+        const sm = new THREE.MeshStandardMaterial({ color: 0xffd166, emissive: 0xff5a22, emissiveIntensity: 0.7, roughness: 0.35, flatShading: true });
+        for (let i = 0; i < 6; i++) {
+          const a2 = i / 6 * TAU;
+          const sp = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.36, 4), sm);
+          sp.position.set(Math.cos(a2) * r * 0.95, r * 0.2 + Math.sin(a2 * 3) * 0.12, Math.sin(a2) * r * 0.95);
+          sp.rotation.z = -Math.cos(a2) * 1.2; sp.rotation.x = Math.sin(a2) * 1.2;
+          body.add(sp);
+        }
+      } else if (type === 'charger') {
+        // 狂角冲兽：前额双角
+        const hm = new THREE.MeshStandardMaterial({ color: 0xffe0c2, emissive: 0xff7a4a, emissiveIntensity: 0.4, roughness: 0.35, flatShading: true });
+        [-1, 1].forEach((sd) => {
+          const horn = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.64, 5), hm);
+          horn.position.set(sd * r * 0.42, r * 0.62, r * 0.62);
+          horn.rotation.x = Math.PI / 3; horn.rotation.z = -sd * 0.3;
+          body.add(horn);
+        });
+      } else if (type === 'healer') {
+        // 星祝祭司：头顶光环 + 环绕圣珠
+        const hm = new THREE.MeshBasicMaterial({ color: 0x7dffb0, transparent: true, opacity: 0.85 });
+        const halo = new THREE.Mesh(new THREE.TorusGeometry(r * 0.72, 0.06, 6, 24), hm);
+        halo.rotation.x = Math.PI / 2; halo.position.y = r * 1.55; body.add(halo);
+        const orb = new THREE.Group();
+        for (let i = 0; i < 3; i++) {
+          const b = new THREE.Mesh(GEO.octa, hm);
+          b.scale.setScalar(r * 0.16);
+          b.position.set(Math.cos(i / 3 * TAU) * r * 1.05, r * 0.35, Math.sin(i / 3 * TAU) * r * 1.05);
+          orb.add(b);
+        }
+        body.add(orb); group.userData.orbit = orb;
+      } else if (type === 'spiral') {
+        // 幻旋眼：斜置星环 + 环绕光点
+        const rm = new THREE.MeshBasicMaterial({ color: 0xffd45c, transparent: true, opacity: 0.8 });
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(r * 1.25, 0.055, 6, 26), rm);
+        ring.rotation.x = Math.PI / 2.4; body.add(ring);
+        const orb = new THREE.Group();
+        for (let i = 0; i < 2; i++) {
+          const b = new THREE.Mesh(GEO.octa, rm);
+          b.scale.setScalar(r * 0.2);
+          b.position.set(Math.cos(i / 2 * TAU) * r * 1.25, 0, Math.sin(i / 2 * TAU) * r * 1.25);
+          orb.add(b);
+        }
+        body.add(orb); group.userData.orbit = orb;
       }
     }
     // 光晕 + 阴影
@@ -476,9 +539,11 @@
       dmg: def.dmg, xpVal: def.xp, scoreVal: def.score,
       slowT: 0, burnT: 0, burnDps: 0, burnAcc: 0, seed: Math.random() * TAU, faceYaw: 0,
       isBoss, shootCd: 1.2 + Math.random() * 1.6,
-      ringCd: 2.6, fanCd: 1.6, chargeCd: 5.5, summonCd: 6.5, tele: 0, charging: 0, chargeX: 0, chargeZ: 0,
+      ringCd: 2.6, fanCd: 1.6, chargeCd: 5.5, summonCd: 6.5, tele: 0, charging: 0, recover: 0, chargeX: 0, chargeZ: 0,
+      fuse: -1, healCd: 2.2 + Math.random() * 1.5, spiralA: Math.random() * TAU, waveVal: w,
       baseY: 0,
     };
+    if (type === 'charger') e.chargeCd = 1.8 + Math.random() * 2.2;
     enemies.push(e);
     if (isBoss) {
       bossRef = e;
@@ -490,13 +555,25 @@
     return e;
   }
 
+  function countType(type) {
+    let n = 0;
+    for (const e of enemies) if (!e.dead && e.type === type) n++;
+    return n;
+  }
   function pickEnemyType(w) {
     const r = Math.random();
     if (w <= 1) return 'dust';
-    if (w === 2) return r < 0.7 ? 'dust' : 'dart';
+    if (w === 2) return r < 0.68 ? 'dust' : 'dart';
     if (w === 3) return r < 0.5 ? 'dust' : r < 0.8 ? 'dart' : 'tank';
-    if (w < 7) return r < 0.4 ? 'dust' : r < 0.68 ? 'dart' : r < 0.84 ? 'tank' : 'caster';
-    return r < 0.32 ? 'dust' : r < 0.56 ? 'dart' : r < 0.76 ? 'tank' : 'caster';
+    if (w === 4) return r < 0.42 ? 'dust' : r < 0.68 ? 'dart' : r < 0.84 ? 'tank' : 'splitter';
+    if (w === 5) return r < 0.42 ? 'dust' : r < 0.68 ? 'dart' : r < 0.82 ? 'splitter' : r < 0.9 ? 'tank' : 'bomber';
+    if (w === 6) return r < 0.34 ? 'dust' : r < 0.54 ? 'dart' : r < 0.68 ? 'splitter' : r < 0.84 ? 'bomber' : 'tank';
+    if (w === 7) return r < 0.26 ? 'dust' : r < 0.46 ? 'dart' : r < 0.6 ? 'splitter' : r < 0.74 ? 'bomber' : r < 0.87 ? 'charger' : 'tank';
+    if (w < 10) {
+      return r < 0.2 ? 'dust' : r < 0.36 ? 'dart' : r < 0.48 ? 'splitter' : r < 0.6 ? 'bomber' : r < 0.72 ? 'charger' : r < 0.82 ? 'tank' : r < 0.92 ? 'caster' : 'healer';
+    }
+    return r < 0.15 ? 'dust' : r < 0.29 ? 'dart' : r < 0.4 ? 'splitter' : r < 0.51 ? 'bomber' : r < 0.63 ? 'charger' : r < 0.73 ? 'tank'
+      : r < 0.81 ? 'caster' : r < 0.9 ? 'spiral' : 'healer';
   }
 
   function spawnTick(dt) {
@@ -507,7 +584,13 @@
     const baseInterval = Math.max(0.55, 1.28 - w * 0.04);
     spawnTimer = baseInterval * (bossAlive ? 1.9 : 1);
     const count = 1 + Math.floor(w / 4) + (Math.random() < 0.28 ? 1 : 0);
-    for (let k = 0; k < count; k++) spawnEnemy(pickEnemyType(w), w);
+    for (let k = 0; k < count; k++) {
+      let t = pickEnemyType(w);
+      if (t === 'healer' && countType('healer') >= 2) t = Math.random() < 0.5 ? 'dart' : 'dust';
+      else if ((t === 'caster' || t === 'spiral') && countType(t) >= 3) t = Math.random() < 0.5 ? 'dart' : 'dust';
+      else if (t === 'bomber' && countType('bomber') >= 4) t = 'dust';
+      spawnEnemy(t, w);
+    }
     if (w >= 4 && !eliteSpawned && waveTimer < (isBossWave() ? 999 : WAVE_LEN * 0.55)) {
       eliteSpawned = true;
       spawnEnemy('elite', w);
@@ -546,6 +629,17 @@
       $('boss-bar').classList.remove('show');
     } else {
       S.enemyDie();
+    }
+    if (e.type === 'splitter' && enemies.length < 84) {
+      const ang = Math.random() * TAU;
+      for (let sd = -1; sd <= 1; sd += 2) {
+        const sh = spawnEnemy('shard', e.waveVal);
+        if (sh) {
+          sh.x = clamp(e.x + Math.cos(ang) * 0.8 * sd, -ARENA_R + 1, ARENA_R - 1);
+          sh.z = clamp(e.z + Math.sin(ang) * 0.8 * sd, -ARENA_R + 1, ARENA_R - 1);
+          sh.group.position.set(sh.x, 0, sh.z);
+        }
+      }
     }
     dropLoot(e);
     // 爆裂星阵：击杀爆炸
@@ -608,11 +702,12 @@
 
   // ===================== 敌人子弹 =====================
   function spawnEBullet(x, z, vx, vz, color, r) {
-    const mat = color === 'boss' ? MAT.ebulletBoss : MAT.ebullet;
+    const mat = color === 'boss' ? MAT.ebulletBoss : color === 'spiral' ? MAT.ebulletSpiral : MAT.ebullet;
     const m = new THREE.Mesh(GEO.ebullet, mat);
     m.scale.setScalar(r || 0.26);
     m.position.set(x, 0.9, z);
-    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: texGlow, color: color === 'boss' ? 0xc06bff : 0xff5c7a, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const haloColor = color === 'boss' ? 0xc06bff : color === 'spiral' ? 0xffb347 : 0xff5c7a;
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: texGlow, color: haloColor, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
     halo.scale.setScalar((r || 0.26) * 5.2);
     m.add(halo);
     scene.add(m);
@@ -634,6 +729,25 @@
       }
       if (gone) { scene.remove(b.mesh); ebullets.splice(i, 1); }
     }
+  }
+
+  function explodeBomber(e) {
+    if (e.dead) return;
+    e.dead = true;
+    const rad = 2.6;
+    spawnRing(e.x, e.z, 0xff6a3c, 0.4, rad, 0.42, 0.9);
+    spawnBurst({ x: e.x, y: 0.7, z: e.z }, [0xffb347, 0xff5a22, 0xffe29a], 22, { speed: 6, life: 0.6, size: 0.7, up: 1.2 });
+    S.explode(); shake = Math.max(shake, 0.35);
+    const pdx = p.x - e.x, pdz = p.z - e.z;
+    if (pdx * pdx + pdz * pdz < (rad + 0.4) * (rad + 0.4)) hurtPlayer(2, e.x, e.z);
+    // 自爆波及其他敌人（同类除外）
+    for (let i = enemies.length - 1; i >= 0; i--) {
+      const o = enemies[i];
+      if (o.dead || o === e || o.type === 'bomber' || o.isBoss) continue;
+      const ox = o.x - e.x, oz = o.z - e.z;
+      if (ox * ox + oz * oz < (rad + o.r) * (rad + o.r)) damageEnemy(o, 16 + e.waveVal * 2.5, false, true);
+    }
+    onEnemyKilled(e);
   }
 
   // ===================== 玩家星弹 / 飞弹 / 陨石 =====================
@@ -1178,7 +1292,7 @@
       spawnTimer = 3.2;
     } else {
       S.waveStart();
-      const subs = ['守住星核！', '暗星军团逼近…', '小心远程幽灵灯！', '星能正在汇聚…', '坚持住，蛋仔！'];
+      const subs = ['守住星核！', '暗星军团逼近…', '爆裂星虫靠近会自爆，优先点掉！', '裂变星泡死后会分裂！', '狂角冲兽冲锋前会蓄力红圈！', '星祝祭司正在治疗同伴，先解决它！', '小心幽灵灯的扇形弹幕！', '坚持住，蛋仔！'];
       showBanner('第 ' + wave + ' 波', subs[(wave - 1) % subs.length], false);
     }
   }
@@ -1471,7 +1585,8 @@
           e.summonCd = 9.5;
           for (let k = 0; k < 3; k++) {
             const a = Math.random() * TAU;
-            const child = spawnEnemy(wave >= 10 ? (k === 0 ? 'tank' : 'dart') : 'dust', wave);
+            const st = wave >= 15 ? (k === 0 ? 'tank' : k === 1 ? 'charger' : 'dart') : wave >= 10 ? (k === 0 ? 'tank' : 'dart') : 'dust';
+            const child = spawnEnemy(st, wave);
             if (child) { child.x = e.x + Math.cos(a) * 2.6; child.z = e.z + Math.sin(a) * 2.6; }
           }
           toast('暗星领主召唤援军！', 1.2);
@@ -1479,14 +1594,94 @@
         // Boss 环旋转
         if (e.group.userData.ring) { e.group.userData.ring.rotation.z += dt * 1.6; e.group.userData.ring2.rotation.z -= dt * 2.2; }
       } else if (e.type === 'caster') {
-        // 远程：保持距离并射击
+        // 幽灵灯：保持距离并射击，第 9 波起改为三连扇形
         if (dist < 6.2) { e.x -= ux * e.speed * slowMul * dt; e.z -= uz * e.speed * slowMul * dt; }
         else if (dist > 9.5) { e.x += ux * e.speed * slowMul * dt; e.z += uz * e.speed * slowMul * dt; }
         else { e.x += -uz * e.speed * 0.6 * slowMul * dt; e.z += ux * e.speed * 0.6 * slowMul * dt; }
         e.shootCd -= dt;
         if (e.shootCd <= 0 && dist < 14) {
-          e.shootCd = 2.7;
-          spawnEBullet(e.x, e.z, ux * 6.4, uz * 6.4, 'normal', 0.24);
+          e.shootCd = 2.5;
+          const baseA = Math.atan2(ux, uz);
+          const n = e.waveVal >= 9 ? 3 : 1;
+          for (let k = 0; k < n; k++) {
+            const a = baseA + (k - (n - 1) / 2) * 0.26;
+            spawnEBullet(e.x, e.z, Math.sin(a) * 6.4, Math.cos(a) * 6.4, 'normal', 0.24);
+          }
+        }
+      } else if (e.type === 'spiral') {
+        // 幻旋眼：环绕游走并喷射旋转弹幕
+        const tang = e.seed > Math.PI ? 1 : -1;
+        const radial = dist < 6.6 ? -1 : dist > 8.8 ? 1 : 0;
+        e.x += (-uz * tang * 0.85 + ux * radial) * e.speed * slowMul * dt;
+        e.z += (ux * tang * 0.85 + uz * radial) * e.speed * slowMul * dt;
+        e.shootCd -= dt;
+        if (e.shootCd <= 0) {
+          e.shootCd = 1.7;
+          e.spiralA += 0.55;
+          for (let k = 0; k < 2; k++) {
+            const a = e.spiralA + k * Math.PI;
+            spawnEBullet(e.x, e.z, Math.cos(a) * 5.0, Math.sin(a) * 5.0, 'spiral', 0.22);
+          }
+        }
+      } else if (e.type === 'charger') {
+        // 狂角冲兽：蓄力后直线冲锋
+        if (e.charging > 0) {
+          e.charging -= dt;
+          e.x += e.chargeX * 17 * dt; e.z += e.chargeZ * 17 * dt;
+          if (Math.random() < dt * 30) spawnBurst({ x: e.x, y: 0.6, z: e.z }, [0xff6b6b, 0xffd0c2], 1, { speed: 1.4, life: 0.3, size: 0.5, up: 0.3 });
+          if (e.charging <= 0) e.recover = 0.7;
+        } else if (e.tele > 0) {
+          e.tele -= dt;
+          if (e.tele <= 0) {
+            e.charging = 0.46; e.recover = 0; e.chargeX = ux; e.chargeZ = uz;
+            spawnRing(e.x, e.z, 0xff6b6b, 0.4, 3.0, 0.28, 0.75);
+          }
+        } else if (e.recover > 0) {
+          e.recover -= dt;
+        } else {
+          e.chargeCd -= dt;
+          if (e.chargeCd <= 0 && dist < 9.5 && dist > 1.6) {
+            e.tele = 0.55; e.chargeCd = 2.6 + Math.random() * 1.2;
+            spawnRing(e.x, e.z, 0xff3b4a, 0.3, 1.0, 0.55, 0.8);
+          } else if (dist > 1.4) {
+            e.x += ux * e.speed * slowMul * dt; e.z += uz * e.speed * slowMul * dt;
+          }
+        }
+      } else if (e.type === 'bomber') {
+        // 爆裂星虫：贴近后引信倒计时自爆
+        if (e.fuse >= 0) {
+          e.fuse -= dt;
+          if (e.fuse <= 0) { explodeBomber(e); continue; }
+        } else {
+          const wob = Math.sin(t * 3 + e.seed) * 0.2;
+          e.x += (ux + -uz * wob) * e.speed * slowMul * dt;
+          e.z += (uz + ux * wob) * e.speed * slowMul * dt;
+          if (dist < 2.7) {
+            e.fuse = 0.85;
+            spawnRing(e.x, e.z, 0xff6a3c, 0.4, 2.6, 0.85, 0.85);
+          }
+        }
+      } else if (e.type === 'healer') {
+        // 星祝祭司：保持距离，定期治疗周围敌人
+        if (dist < 7.4) { e.x -= ux * e.speed * slowMul * dt; e.z -= uz * e.speed * slowMul * dt; }
+        else if (dist > 11) { e.x += ux * e.speed * slowMul * dt; e.z += uz * e.speed * slowMul * dt; }
+        else { e.x += -uz * e.speed * 0.55 * slowMul * dt; e.z += ux * e.speed * 0.55 * slowMul * dt; }
+        e.healCd -= dt;
+        if (e.healCd <= 0) {
+          e.healCd = 4.2;
+          const amt = 8 + e.waveVal * 1.2;
+          let healed = 0;
+          for (const o of enemies) {
+            if (o.dead || o === e || o.isBoss || o.hp >= o.maxHp) continue;
+            const ox = o.x - e.x, oz = o.z - e.z;
+            if (ox * ox + oz * oz < 6.8 * 6.8) {
+              o.hp = Math.min(o.maxHp, o.hp + amt);
+              healed++;
+              spawnDmg({ x: o.x, y: o.body.position.y + o.r * 0.7, z: o.z }, '+' + Math.round(amt), 'heal');
+              spawnRing(o.x, o.z, 0x5cf2b0, 0.3, 1.2, 0.35, 0.7);
+            }
+          }
+          if (healed) spawnRing(e.x, e.z, 0x5cf2b0, 0.6, 6.8, 0.5, 0.55);
         }
       } else {
         const wob = Math.sin(t * 2.2 + e.seed) * 0.28;
@@ -1510,11 +1705,27 @@
       const bob = Math.sin(t * 4 + e.seed) * 0.08;
       e.body.position.y = e.r * 0.88 + bob;
       e.body.rotation.z = Math.sin(t * 2.5 + e.seed) * 0.06;
-      if (e.isBoss && e.tele > 0) e.body.rotation.y = Math.sin(t * 40) * 0.05; else e.body.rotation.y = 0;
+      if (e.tele > 0) e.body.rotation.y = Math.sin(t * 40) * 0.05; else e.body.rotation.y = 0;
+      // 特殊体型：蓄力 / 冲锋 / 引信膨胀
+      if (e.type === 'charger') {
+        if (e.tele > 0) e.body.scale.setScalar(1 + Math.sin(t * 38) * 0.05);
+        else if (e.recover > 0) e.body.scale.setScalar(0.92);
+        else if (e.charging > 0) e.body.scale.setScalar(1.1);
+        else e.body.scale.setScalar(1);
+      } else if (e.type === 'bomber') {
+        if (e.fuse >= 0) e.body.scale.setScalar(1 + (1 - clamp(e.fuse / 0.85, 0, 1)) * 0.25 + Math.sin(t * 42) * 0.04);
+        else e.body.scale.setScalar(1);
+      } else if (e.body.scale.x !== 1) e.body.scale.setScalar(1);
+      if (e.group.userData.orbit) e.group.userData.orbit.rotation.y += dt * 2.4;
       // 受击闪白 / 灼烧 / 冰冻色调
       const baseEm = e.isBoss ? 0.4 : 0.35;
-      e.mat.emissiveIntensity = baseEm + e.flash * 1.6;
-      if (e.flash > 0.05) e.mat.emissive.setHex(0xffffff); else e.mat.emissive.setHex(e.def.emissive);
+      if (e.type === 'bomber' && e.fuse >= 0) {
+        e.mat.emissive.setHex(0xff2a1a);
+        e.mat.emissiveIntensity = 0.6 + (1 - clamp(e.fuse / 0.85, 0, 1)) * 1.6;
+      } else {
+        e.mat.emissiveIntensity = baseEm + e.flash * 1.6;
+        if (e.flash > 0.05) e.mat.emissive.setHex(0xffffff); else e.mat.emissive.setHex(e.def.emissive);
+      }
       if (e.slowT > 0) e.mesh.material.color.setHex(0x9fd8ff); else e.mesh.material.color.setHex(e.def.color);
       e.mesh.scale.setScalar(e.r * (e.type === 'dart' ? 0.95 : 1) * (1 + e.flash * 0.12));
     }
@@ -1812,6 +2023,7 @@
     window.__sky = {
       start: startGame, end: endGame, next: nextWave, xp: gainXp,
       spawn: spawnEnemy, hurt: (n) => hurtPlayer(n, 0, 0), choose: chooseUpgrade,
+      types: () => Object.keys(ENEMY_DEFS),
       drop: (type, x, z) => spawnPickup(type, x, z, 1),
       grant: (id) => {
         const def = UPGRADES.find((u) => u.id === id);
